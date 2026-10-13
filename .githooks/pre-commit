@@ -84,6 +84,21 @@ fi
 
 # ── 3. Collect C++ files to check ────────────────────────────────────────────
 
+# Ficheros EXCLUIDOS del formato (medido el 2026-10-13): Source/WebUI/
+# BridgeSelftest.h es PATOLOGICO para clang-format — >90 s medidos en local
+# para UN fichero de 4621 lineas, cuando un fichero normal tarda 0,35 s —,
+# asi que formatearlo colgaria el pre-commit y haria timeout el job de CI.
+# Se excluye del chequeo (y de la baseline de .github/clang-format-
+# baseline.txt) hasta el PR de reformato que lo parta en piezas digeribles.
+FMT_SKIP="Source/WebUI/BridgeSelftest.h"
+
+fmt_is_skipped() {
+    case " $FMT_SKIP " in
+        *" $1 "*) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
 # In normal (commit) mode: only staged files are formatted and re-added.
 # In VERIFY_ONLY mode (CI): all tracked .h/.cpp files are checked with
 # --dry-run --Werror, no files are modified.
@@ -101,7 +116,7 @@ if [ "${VERIFY_ONLY:-0}" = "1" ]; then
 
     EXIT_CODE=0
     while IFS= read -r file; do
-        if [ -f "$file" ]; then
+        if [ -f "$file" ] && ! fmt_is_skipped "$file"; then
             if ! "$CLANG_FORMAT" --dry-run --Werror "$file" 2>&1; then
                 EXIT_CODE=1
             fi
@@ -133,9 +148,13 @@ echo "Formatting staged C++ files with clang-format..."
 
 for file in $STAGED_CPP; do
     if [ -f "$file" ]; then
-        "$CLANG_FORMAT" -i "$file"
-        git add "$file"
-        echo "  formatted: $file"
+        if fmt_is_skipped "$file"; then
+            echo "  skip (excluido del formato, ver FMT_SKIP): $file"
+        else
+            "$CLANG_FORMAT" -i "$file"
+            git add "$file"
+            echo "  formatted: $file"
+        fi
     fi
 done
 
