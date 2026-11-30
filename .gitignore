@@ -113,3 +113,7 @@ build-wasm/
 # asi sigue en el disco de quien lo tenga, sin dejar de estar, y en el indice
 # no queda. Decidir esto no es de esta suite: es de quien lo commiteo.
 /temp_docx_extract/
+
+# Local tool cache and workspace dependencies
+.codebase-memory/
+node_modules/

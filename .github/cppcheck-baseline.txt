@@ -1,7 +1,7 @@
-# Baseline cppcheck de ABDNeural — generado midiendo HEAD (dc59ed1) con el
-# comando exacto de la CI (cppcheck 2.21) ya CON la exclusion
-# --suppress='*:BuildVersion.h' del fichero estampado, verificada con
-# cppcheck 2.21 el 2026-10-13. Firma: severidad|archivo|mensaje (sin linea,
+# Baseline cppcheck de ABDNeural — deuda medida midiendo HEAD (dc59ed1) con el
+# comando exacto de la CI (cppcheck 2.21). Exclusiones: ver
+# .github/cppcheck-excludes.txt (su unica fuente; esta cabecera no las lista
+# para que no puedan divergir). Firma: severidad|archivo|mensaje (sin linea,
 # paths con /). El gate solo bloquea hallazgos que NO esten aqui.
 performance|Source/Main/NEURONiKEditor.cpp|Variable 'webView' is assigned in constructor body. Consider performing initialization in initialization list.
 performance|Source/WebUI/ParameterBridge.h|Function 'getStats()' should return member 'stats' by const reference.

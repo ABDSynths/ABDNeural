@@ -2034,3 +2034,20 @@ Cada cambio importante debe incluir:
 2. comparación con `build-reference/`;
 3. actualización de este roadmap;
 4. actualización de `HANDOFF.md` si cambia la arquitectura o el procedimiento.
+
+---
+
+### Fase 9 — Exportación al Diccionario de Datos Común (`ABDShared` v2.0)
+
+> **Especificación y Guía de Integración Canónica en `ABDShared`**:
+> - [`ABDShared/Docs/specs/COMMON_DATA_DICTIONARY_AND_INTEGRATION.md`](file:///d:/desarrollos/ABDSynths/ABDShared/Docs/specs/COMMON_DATA_DICTIONARY_AND_INTEGRATION.md)
+> - [`ABDShared/Contracts/parameter_dictionary.schema.json`](file:///d:/desarrollos/ABDSynths/ABDShared/Contracts/parameter_dictionary.schema.json)
+> - [`ABDShared/Contracts/MidiTranslationEngine.ts`](file:///d:/desarrollos/ABDSynths/ABDShared/Contracts/MidiTranslationEngine.ts)
+
+- [ ] **9.1 — Publicar `ABDShared/Contracts/neuronik_parameter_spec.json` (`v2.0.0`)**:
+  - Exportar los **70 parámetros** definidos en `Source/State/ParameterDefinitions.h` (que hoy solo se emiten localmente en `WebUI/generated/` / `WebPilot/generated/`) hacia `ABDShared/Contracts/neuronik_parameter_spec.json` cumpliendo `parameter_dictionary.schema.json` v2.0.
+- [ ] **9.2 — Roles Semánticos (`semanticRole`) y Vínculo con `neuronik_modulation_matrix.json`**:
+  - Añadir `semanticRole` (`osc.morph.x`, `osc.morph.y`, `filter.cutoff`, `filter.resonance`, `env.amp.attack`, `lfo.1.rateHz`, `fx.reverb.mix`, etc.) y `modDestId` sincronizado con la tabla SSOT `MOD_DESTINATIONS` y `ABDShared/Contracts/neuronik_modulation_matrix.json`.
+- [ ] **9.3 — Unificación de Conversión `paramValue.js` con `MidiTranslationEngine.ts`**:
+  - Alinear la conversión `real <-> 0..1` y `skew` de `WebUI/src/contracts/paramValue.js` con las curvas estándar (`Linear`, `Pow`, `Exp`, `SymBipolar`) de `ABDShared/Contracts/MidiTranslationEngine.ts`.
+
