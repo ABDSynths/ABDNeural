@@ -60,10 +60,10 @@ describe('las curvas de calibracion S950 llegan a la WebUI', () => {
     expect(attack.lo).toBe(0);
     expect(attack.hi).toBe(99);
     expect(attack.span).toBe(99);
-    // Y lo que un eje de TIEMPO tiene que decir: escala log, no sube con el
-    // byte, y el cero es un instante —un click— y no un valor.
+    // Y lo que un eje de TIEMPO tiene que decir: escala log, sube con el
+    // byte (más byte = más tiempo), y el cero es un instante —un click— y no un valor.
     expect(attack.scale).toBe('log');
-    expect(attack.rises).toBe(false);
+    expect(attack.rises).toBe(true);
     expect(attack.excludeZero).toBe(true);
 
     expect(s950Axis('noExiste')).toBeNull();

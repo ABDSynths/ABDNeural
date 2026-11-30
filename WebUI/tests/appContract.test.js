@@ -261,10 +261,10 @@ describe('WebUI entry contract', () => {
     // el smoke E2E del master). Regex y no `toContain`, por lo mismo que arriba:
     // una linea comentada con la llamada pasaria la asercion.
     expect(panel).toMatch(
-      /onChange: \(value\) => \{\s*applyValue\(value\);\s*handlers\?\.onChange\?\.\(control\.id, value\);\s*\}/,
+      /setParam: \(_id, value\) => \{\s*applyValue\(value\);\s*handlers\?\.onChange\?\.\(control\.id, value\);\s*\}/,
     );
-    expect(panel).toContain("onDragStart: () => handlers?.onGesture?.(control.id, 'begin')");
-    expect(panel).toContain("onDragEnd: () => handlers?.onGesture?.(control.id, 'end')");
+    expect(panel).toContain("beginGesture: () => handlers?.onGesture?.(control.id, 'begin')");
+    expect(panel).toContain("endGesture: () => handlers?.onGesture?.(control.id, 'end')");
     expect(app).not.toContain('function bindBaseline');
   });
 

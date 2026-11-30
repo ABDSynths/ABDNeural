@@ -33,7 +33,8 @@ import { KEYS_TAB } from '../contracts/screens.js';
 import { createParameterControl } from './controls.js';
 import { createGestureHelp } from './gestureHelp.js';
 // Cajon compartido de la familia (contenido estable: sin re-render al abrir).
-import { createDrawer, Knob } from '@abdsynths/shared/components';
+import { createDrawer } from '@abdsynths/shared/components';
+import { createKitCard, mountKitKnob } from '@abdsynths/shared/components/unit-kit';
 import { ENV1_SOURCE, ENV2_SOURCE } from './envelopeViews.js';
 // La verdad de "ranura cargada" es LA MISMA que pinta la vista del cajon de
 // MODELOS (displayableName), y los defaults del contrato (touched) son los que
@@ -918,8 +919,8 @@ const PENCIL_ICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24
 function buildCard(section, context) {
   const drawer = section.drawer ? drawerFor(section, context) : null;
 
-  const card = document.createElement('div');
-  card.className = 'card';
+  const kitCard = createKitCard(null, { id: section.id, className: 'card', bodyClassName: 'card__body' });
+  const card = kitCard.cardEl;
   card.dataset.sectionId = section.id;
   card.style.gridColumn = `span ${section.span}`;
 
@@ -1040,8 +1041,7 @@ function buildCard(section, context) {
     heading.append(trigger);
   }
 
-  const body = document.createElement('div');
-  body.className = 'card__body';
+  const body = kitCard.bodyEl;
 
   // La rejilla de columnas la impone el reparto SOLO en el lienzo: una ficha de
   // cajon deja que su vista resumen llene el cuerpo (su ancho no reparte celdas)
@@ -1494,26 +1494,29 @@ function buildBaselineControl(control, readouts, handlers) {
 
   let normalized = 0;
 
-  const knob = new Knob(wrapper, {
-    size: GEOMETRY.knob,
-    label: control.label,
-    value: 0,
-    format: (value) => displayText(control, realFromNormalized(control, value)),
-    // Un gesto sobre el dial ES la escritura del control base, y pasa por el
-    // MISMO `applyValue` que un pintado o que el arnés: la memoria del puente y
-    // el readout se actualizan aqui tambien. Si solo se empujara al store, el
-    // puente se quedaria en el ULTIMO pintado y el arnés leeria 0.8 con el dial
-    // en 1.0 — un valor que la pagina ya no muestra. `setValue` no hace falta
-    // (el dial acaba de moverse) y, aunque hiciese, el paquete compartido
-    // garantiza que un `setValue` programatico no dispara `onChange`: no hay
-    // eco posible.
-    onChange: (value) => {
-      applyValue(value);
-      handlers?.onChange?.(control.id, value);
+  const mounted = mountKitKnob(
+    wrapper,
+    null,
+    {
+      setParam: (_id, value) => {
+        applyValue(value);
+        handlers?.onChange?.(control.id, value);
+      },
+      beginGesture: () => handlers?.onGesture?.(control.id, 'begin'),
+      endGesture: () => handlers?.onGesture?.(control.id, 'end'),
     },
-    onDragStart: () => handlers?.onGesture?.(control.id, 'begin'),
-    onDragEnd: () => handlers?.onGesture?.(control.id, 'end'),
-  });
+    {
+      id: control.id,
+      label: control.label,
+      min: 0,
+      max: 1,
+      defaultValue: 0,
+      format: (value) => displayText(control, realFromNormalized(control, value)),
+    },
+    { unitId: 'neuronik_standalone', showValue: false },
+  );
+  const knob = mounted.knob;
+  mounted.cell.querySelector('.abd-kit-label')?.classList.add('abd-knob__label');
 
   wrapper.append(readout);
 

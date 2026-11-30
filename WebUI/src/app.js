@@ -23,6 +23,7 @@
 // Tema, widgets y fondo de la SSOT compartida, más el CSS de esta carpeta.
 import '@abdsynths/shared/styles/tokens.css';
 import '@abdsynths/shared/styles/components/widgets.css';
+import '@abdsynths/shared/styles/components/unit-kit.css';
 // La curva ADSR pinta con la vista compartida: SU hoja trae el trazo, el
 // relleno y la aguja (las reglas de la copia local se retiraron de main.css).
 import '@abdsynths/shared/styles/components/envelope.css';
