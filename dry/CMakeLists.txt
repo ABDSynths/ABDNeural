@@ -75,6 +75,22 @@ abd_add_synth_plugin(
     AU_SUBTYPE_CODE "NRNK"
 )
 
+set(NEURONIK_ROM_BANK_SIDECAR "${NEURONIK_ROOT}/Roland_D50.abdbank")
+if(NOT EXISTS "${NEURONIK_ROM_BANK_SIDECAR}")
+    set(NEURONIK_ROM_BANK_SIDECAR "${NEURONIK_ROOT}/Tests/fixtures/Roland_D50.abdbank")
+endif()
+if(EXISTS "${NEURONIK_ROM_BANK_SIDECAR}")
+    foreach(_tgt IN ITEMS NEURONiK_Standalone NEURONiK_VST3 NEURONiK_CLAP)
+        if(TARGET ${_tgt})
+            add_custom_command(TARGET ${_tgt} POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:${_tgt}>/FactoryBanks/NEURONiK"
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different "${NEURONIK_ROM_BANK_SIDECAR}" "$<TARGET_FILE_DIR:${_tgt}>/FactoryBanks/NEURONiK/Roland_D50.abdbank"
+                COMMENT "Staging Roland_D50.abdbank sidecar seed next to ${_tgt}"
+            )
+        endif()
+    endforeach()
+endif()
+
 # 4. El selftest del motor en seco: sin JUCE, sin pagina y sin WebView2.
 #
 # El selftest del puente (`Source/WebUI/BridgeSelftest.h`) NO vive aqui: conduce
