@@ -1,97 +1,86 @@
 @echo off
-setlocal enabledelayedexpansion
+setlocal EnableDelayedExpansion
 REM ============================================================
-REM start.bat - Arranque de la version web de NEURONiK
+REM start.bat -- Servidor de desarrollo local para ABDNeural WebUI
+REM (ABDNeural -- Standalone)
 REM
-REM   1) Bancada WebView2 (NEURONiK Web Pilot.exe): sirve WebUI\dist
-REM      con el bridge JUCE<->WebUI, igual que ABDMS2000 usa su Vite en el 8384.
-REM   2) Modo navegador: la misma WebUI servida sin bridge
-REM      (LOCAL MODE), para depurar la pagina a solas.
-REM
-REM Compila antes con build.bat si los ejecutables no existen.
+REM Uso: start.bat           (abre navegador por defecto en http://localhost:8399)
+REM      start.bat nobrowser (solo levanta el servidor en http://localhost:8399)
 REM ============================================================
 
-set "HOST_EXE=build-reference\NEURONiK_WebPilotHost_artefacts\Release\NEURONiK Web Pilot.exe"
-set "WEBUI_DIR=WebUI\dist"
+cd /d "%~dp0"
 
-echo ============================================================
-echo  NEURONiK - Version web (WebUI)
-echo ============================================================
-
-if not exist "%HOST_EXE%" (
-    echo [ERROR] No existe el host del piloto:
-    echo         %HOST_EXE%
-    echo         Compila primero con build.bat
-    goto :fin
-)
-if not exist "%WEBUI_DIR%\index.html" (
-    echo [ERROR] No existe la WebUI exportada:
-    echo         %WEBUI_DIR%\index.html
-    echo         Compila primero con build.bat ^(genera WebUI\dist^)
-    goto :fin
+set "PORT=8399"
+set "URL=http://localhost:%PORT%"
+set "NO_BROWSER=0"
+for %%A in (%*) do (
+    if /I "%%~A"=="nobrowser" set "NO_BROWSER=1"
 )
 
-REM --- Aviso de staleness del worklet (evita "sonar a la pasada anterior") ---
-REM build.bat deja build-wasm\neuronik_dsp.wasm recien compilado y el build de la
-REM WebUI copia WebUI\public\worklet a dist/. Si aqui no coinciden, la pagina sonaria con
-REM un DSP viejo (o no sonaria si falta), que es el sintoma mudo de siempre.
-if not exist "build-wasm\neuronik_dsp.wasm" (
-    echo [AVISO] Falta build-wasm\neuronik_dsp.wasm: compila con build_wasm.bat.
-) else if not exist "%WEBUI_DIR%\worklet\neuronik_dsp.wasm" (
-    echo [AVISO] Falta %WEBUI_DIR%\worklet\neuronik_dsp.wasm: el worklet no sonara.
+where node >nul 2>nul
+if %ERRORLEVEL% neq 0 (
+    if exist "%LOCALAPPDATA%\nvm\v24.21.0\node.exe" (
+        set "PATH=%LOCALAPPDATA%\nvm\v24.21.0;%PATH%"
+    ) else if exist "C:\Program Files\nodejs\node.exe" (
+        set "PATH=C:\Program Files\nodejs;%PATH%"
+    )
+)
+
+echo ============================================================
+echo   ABDNeural -- Standalone
+echo   Puerto: %PORT%
+echo ============================================================
+
+REM 1. Cerrar procesos previos que ocupen el puerto local %PORT%
+echo [1/3] Verificando y liberando puerto %PORT%...
+set "KILLED_ANY=0"
+for /f "tokens=2,5" %%a in ('netstat -aon 2^>nul ^| findstr ":%PORT% "') do (
+    echo %%a | findstr /R ":%PORT%$" >nul 2>&1
+    if !ERRORLEVEL! EQU 0 (
+        if not "%%b"=="0" (
+            echo [INFO] Terminando proceso previo en puerto %PORT% [PID %%b]...
+            taskkill /F /T /PID %%b >nul 2>&1
+            set "KILLED_ANY=1"
+        )
+    )
+)
+
+powershell -NoProfile -Command "Get-NetTCPConnection -LocalPort %PORT% -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique | Where-Object { $_ -gt 4 } | ForEach-Object { taskkill /F /T /PID $_ }" >nul 2>&1
+
+if "%KILLED_ANY%"=="1" timeout /t 1 /nobreak >nul
+
+REM 2. Abrir navegador (omitir con 'start.bat nobrowser')
+if "%NO_BROWSER%"=="1" (
+    echo [2/3] Modo nobrowser: omitiendo apertura de navegador.
 ) else (
-    for %%F in ("build-wasm\neuronik_dsp.wasm") do set "WSRC=%%~zF"
-    for %%F in ("%WEBUI_DIR%\worklet\neuronik_dsp.wasm") do set "WDST=%%~zF"
-    if not "!WSRC!"=="!WDST!" echo [AVISO] El worklet de la WebUI no coincide con build-wasm ^(posible DSP viejo^): recompila con build.bat.
+    echo [2/3] Abriendo navegador en %URL%...
+    start "" "%URL%"
 )
 
-echo.
-echo   1. Bancada WebView2 ^(bridge con el plugin^)  [recomendado]
-echo   2. Solo la WebUI en el navegador ^(sin bridge, LOCAL MODE^)
-echo   3. Selftest bidireccional del bridge ^(automatico, cierra solo^)
-echo.
-choice /C 123 /N /M "Elige una opcion [1-3]: "
-if errorlevel 3 goto :selftest
-if errorlevel 2 goto :navegador
+REM 3. Iniciar servidor WebUI
+echo [3/3] Iniciando servidor WebUI...
+echo ============================================================
+echo   URL: %URL%
+echo   Directorio WebUI: WebUI\dist
+echo   Pulsa Ctrl+C para detener el servidor
+echo ============================================================
 
-:bancada
-echo.
-echo ============================================================
-echo  Arrancando la bancada WebView2...
-echo  Cierra la ventana para salir.
-echo ============================================================
-start "" "%HOST_EXE%"
-goto :fin
+set "SERVER_BIN="
+if exist "node_modules\.bin\serve.cmd" set "SERVER_BIN=node_modules\.bin\serve.cmd"
+if not defined SERVER_BIN if exist "..\node_modules\.bin\serve.cmd" set "SERVER_BIN=..\node_modules\.bin\serve.cmd"
+if not defined SERVER_BIN (
+    echo [ERROR] Dependencias workspace no enlazadas todavia en ABDNeural.
+    echo         Ejecuta una sola vez desde la raiz del monorepo:
+    echo           cd D:\desarrollos\ABDSynths ^&^& pnpm install
+    pause
+    exit /b 1
+)
 
-:navegador
-echo.
-echo ============================================================
-echo  Sirviendo %WEBUI_DIR% en http://localhost:8399
-echo  (Ctrl+C para detener; sin bridge: la pagina queda en
-echo   LOCAL MODE y el estado vive solo en la pagina)
-echo ============================================================
-cd /d "%~dp0%WEBUI_DIR%"
-npx -y serve -l 8399 .
+call "%SERVER_BIN%" -l %PORT% -s WebUI\dist
 if %ERRORLEVEL% NEQ 0 (
     echo.
-    echo El servidor se ha detenido o no se pudo iniciar.
+    echo [ERROR] El servidor WebUI se ha detenido o no se pudo iniciar.
+    pause
+    exit /b 1
 )
-goto :fin
-
-:selftest
-echo.
-echo ============================================================
-echo  Selftest del bridge: NATIVO-^>JS y JS-^>NATIVO...
-echo ============================================================
-"%HOST_EXE%" --selftest
-if %ERRORLEVEL% NEQ 0 (
-    echo.
-    echo [ERROR] El selftest ha fallado. Revisa la salida de arriba.
-) else (
-    echo.
-    echo [OK] Bridge verificado en ambas direcciones.
-)
-
-:fin
-echo.
-pause
+exit /b 0
