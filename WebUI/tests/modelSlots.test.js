@@ -299,7 +299,7 @@ describe('ranuras de modelo / la linea de estado: fallo y aviso', () => {
       modelNotice: { slot: 0, tone: 'warn', detail: 'al recargar volvera' },
     }));
 
-    expect(status().textContent).toBe('⚠ al recargar volvera');
+    expect(status().textContent).toBe('! al recargar volvera');
     expect(status().dataset.state).toBe('warn');
   });
 

@@ -1,0 +1,177 @@
+/**
+ * NEURONiK — panel, cabecera, audio-mode, voice-meter, performance, keys.
+ */
+
+.panel {
+  display: grid;
+  grid-template-rows: auto auto auto auto;
+  gap: var(--abd-band-gap);
+  align-content: start;
+  height: var(--abd-canvas-h);
+  box-sizing: border-box;
+  padding: 6px 10px 4px;
+}
+
+/* --- cabecera --- */
+
+.panel-header {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 4px 16px;
+  height: var(--abd-top-h);
+}
+
+.panel-header h1 {
+  margin: 0;
+  font-size: var(--text-xl, 13px);
+  letter-spacing: 0.16em;
+  color: var(--color-accent);
+  white-space: nowrap;
+}
+
+.panel-header .status,
+.panel-header .contract-line {
+  margin: 0;
+  font-size: var(--text-xs, 8px);
+  color: var(--color-text-dim);
+}
+
+.panel-header .status { grid-column: 2; }
+
+.panel-header .contract-line {
+  grid-column: 1 / -1;
+  grid-area: 3 / 1 / 4 / -1;
+  justify-self: end;
+}
+
+/* --- audio owner --- */
+
+.audio-mode {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-xs, 8px);
+  justify-self: end;
+}
+
+.audio-mode__label {
+  letter-spacing: 0.08em;
+  color: var(--color-text-muted);
+}
+
+.audio-mode__detail {
+  color: var(--color-text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.audio-mode__detail[data-issue='unreachable'] {
+  color: var(--color-warning);
+}
+
+/* --- actividad por voz --- */
+
+.voice-meter {
+  appearance: none;
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  padding: 2px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+}
+
+.voice-meter:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.voice-meter__led {
+  width: 5px;
+  height: 9px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--color-text-main) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-text-main) 12%, transparent);
+  transition: background 80ms linear, box-shadow 80ms linear;
+}
+
+.voice-meter__led[data-active='true'] {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 5px color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+
+.audio-start,
+.keys-panic,
+.keys-toggle {
+  appearance: none;
+  border: 1px solid var(--color-panel-border-strong);
+  background: transparent;
+  color: var(--color-text-main);
+  font: inherit;
+  font-size: var(--text-2xs, 7px);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.audio-start:hover,
+.keys-panic:hover,
+.keys-toggle:hover {
+  background: var(--color-accent-dim);
+}
+
+/* --- franja de interpretación --- */
+
+.performance {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 4px;
+  height: var(--abd-keys-h);
+}
+
+.performance--collapsed {
+  height: auto;
+}
+
+.performance--collapsed #keys-root {
+  display: none;
+}
+
+.keys-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.keys-status {
+  font-size: var(--text-2xs, 7px);
+  letter-spacing: 0.1em;
+  color: var(--color-text-muted);
+}
+
+.keys-status--local {
+  color: var(--color-text-dim);
+}
+
+.keys-strip {
+  display: flex;
+  gap: 14px;
+  align-items: stretch;
+  height: calc(var(--abd-keys-h) - var(--keys-note-h, 14px));
+}
+
+#pitch-wheel-container,
+#mod-wheel-container {
+  width: 34px;
+  flex: 0 0 auto;
+}
+
+#piano-keyboard {
+  flex: 1 1 auto;
+  min-width: 0;
+}

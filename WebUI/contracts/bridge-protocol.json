@@ -202,7 +202,7 @@
   },
   "implementations": {
     "nativeProtocol": "Source/WebUI/ParameterBridge.{h,cpp}",
-    "nativeTransport": "Source/WebPilotHost.cpp",
+    "nativeTransport": "Source/WebUI/NeuronikWebView.h",
     "jsTransport": "WebUI/src/bridge/bridgeCore.js",
     "jsConsumer": "WebUI/src/app.js",
     "nativePluginView": "Source/WebUI/NeuronikWebView.h",

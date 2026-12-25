@@ -47,8 +47,53 @@
 
 import { createRequire } from 'node:module';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
+
+/**
+ * El barrel YA CARGADO, para no montar un servidor de Vite en cada test.
+ *
+ * El guard corre en los 17 tests de la regresion visual, y montar y cerrar Vite
+ * cada vez costaba mas que la captura: el barrel no cambia mientras dura la
+ * corrida, asi que se carga una vez y se reutiliza.
+ */
+let barrelCargado = null;
+
+/**
+ * Carga el barrel como lo carga la PAGINA, no como lo carga Node.
+ *
+ * POR QUE NO UN `import()` DE NODE. El barrel arrastra modulos que solo existen
+ * para Vite: hojas de estilo (`import './minMg-panel.css'`), TypeScript e
+ * imports sin extension. Node no sabe que hacer con un `.css`
+ * (ERR_UNKNOWN_FILE_EXTENSION) ni con `../SysEx/codec` sin extension, y al
+ * `.json` le exige un atributo de importacion. Un `import()` de Node fallaba
+ * siempre, y el guard no medía nada. Vite resuelve las tres cosas y es el mismo
+ * transformador que usa el bundle: si el barrel se carga aqui, la pagina tambien
+ * lo carga.
+ *
+ * @param {string} raizWebUI  carpeta `WebUI/`, la raiz del servidor.
+ * @param {string} fichero    ruta absoluta del `index.js` del barrel.
+ */
+async function cargaElBarrel (raizWebUI, fichero) {
+  if (barrelCargado) return barrelCargado;
+
+  const { createServer } = await import('vite');
+  const server = await createServer({
+    configFile: false,
+    root: raizWebUI,
+    appType: 'custom',
+    logLevel: 'error',
+    server: { middlewareMode: true, hmr: false, watch: null },
+  });
+
+  try {
+    barrelCargado = await server.ssrLoadModule(fichero);
+  } finally {
+    await server.close();
+  }
+
+  return barrelCargado;
+}
 
 const PKG = '@abdsynths/shared';
 
@@ -68,6 +113,8 @@ const RUTAS = [
   'styles/components/fx.css',
   'styles/components/envelope.css',
   'contracts/s950_patch_fields.json',
+  'styles/components/unit-kit.css',
+  'components/unit-kit',
 ];
 
 /**
@@ -243,7 +290,7 @@ export async function compruebaPaqueteCompartido(raizWebUI = RAIZ_WEBUI) {
   const barrel = `${PKG}/components`;
   let modulo;
   try {
-    modulo = await import(pathToFileURL(requireDesde.resolve(barrel)).href);
+    modulo = await cargaElBarrel(raizWebUI, requireDesde.resolve(barrel));
   } catch (error) {
     return {
       ok: false,
@@ -251,8 +298,8 @@ export async function compruebaPaqueteCompartido(raizWebUI = RAIZ_WEBUI) {
       avisos,
       rutas: comprobadas,
       motivo:
-        `el barrel '${barrel}' esta ahi pero no se puede importar (${error.message}). `
-        + 'Suele ser que le falta un modulo de los que el reexporta.',
+        `el barrel '${barrel}' esta ahi pero no se puede cargar (${error.message}). `
+        + 'Se carga con Vite, igual que la pagina: si falla aqui, la pagina tampoco lo carga.',
     };
   }
 

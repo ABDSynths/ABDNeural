@@ -10,242 +10,10 @@
 #include "FxCatalogExport.h"
 
 #include "FxCatalogue.h"
-
-#include <filesystem>
-#include <fstream>
-#include <iterator>
-#include <locale>
-#include <sstream>
+#include "FxCatalogExportDetail.h"
 
 namespace NEURONiK::DSP
 {
-
-namespace
-{
-
-/** Escapa una cadena para un JSON y para un literal JS (los dos casos coinciden
-    aqui porque el catalogo no lleva comillas ni barras, pero se escapa igual:
-    un nombre de efecto es texto de otra persona y no se fia de nadie). */
-std::string escape (const char* text)
-{
-    std::string out;
-    if (text == nullptr)
-        return out;
-
-    for (const char* c = text; *c != 0; ++c)
-    {
-        switch (*c)
-        {
-            case '"':  out += "\\\""; break;
-            case '\\': out += "\\\\"; break;
-            case '\n': out += "\\n";  break;
-            case '\r': out += "\\r";  break;
-            case '\t': out += "\\t";  break;
-            default:   out += *c;     break;
-        }
-    }
-
-    return out;
-}
-
-/** Un float con la coma como separador decimal SIEMPRE, para que el fichero
-    generado no cambie de formato con la configuracion regional de quien lo
-    regenera (y un `0,5` ahi es un fichero que se regenera distinto cada vez). */
-std::string number (float value)
-{
-    std::ostringstream out;
-    out.imbue (std::locale::classic());
-    out << value;
-    return out.str();
-}
-
-/** El ancho de mandos que necesita el catalogo: el MAYOR de los seis, no el
-    `kFxMaxParams` (12) del modulo compartido. El ancho del bus lo decide el
-    catalogo de este producto, y un bus de 12 para un catalogo que como mucho
-    pide 4 son ocho parametros de mas por hueco en cada preset y en el contrato de la
-    pagina. Cuando entre un motor de ABDEep con 12, esto sube solo y el cambio
-    del bus se ve en la paridad del contrato. */
-int maxParamsInCatalogue()
-{
-    int widest = 0;
-
-    for (int i = 1; i <= fxNeuronikCatalogueSize(); ++i)
-    {
-        const auto entry = fxNeuronikEffectAt (i);
-
-        if (entry.effect != nullptr && entry.effect->numParams > widest)
-            widest = entry.effect->numParams;
-    }
-
-    return widest;
-}
-
-/** El bloque `params` de una fila, en JSON. El hueco `id..id+numParams-1` del
-    bus de la pagina lo ocupa; los que el motor no declara no existen para el. */
-std::string paramsAsJson (const abd::dsp::FxEffectInfo* effect)
-{
-    std::string out = "[]";
-
-    if (effect == nullptr || effect->params == nullptr)
-        return out;
-
-    out = "[";
-
-    for (int p = 0; p < effect->numParams; ++p)
-    {
-        const auto& spec = effect->params[p];
-
-        if (p > 0)
-            out += ",";
-
-        out += "\n        { \"index\": " + std::to_string (p)
-             + ", \"name\": \"" + escape (spec.name)
-             + "\", \"min\": " + number (spec.minValue)
-             + ", \"max\": " + number (spec.maxValue)
-             + ", \"default\": " + number (spec.defaultValue)
-             + ", \"skew\": " + number (spec.skew)
-             + ", \"steps\": " + std::to_string (spec.steps) + " }";
-    }
-
-    out += effect->numParams > 0 ? "\n      ]" : "]";
-    return out;
-}
-
-std::string effectsAsJson()
-{
-    std::string out;
-
-    // El 0 es SIEMPRE bypass: el panel puede elegir "nada" sin que ningun
-    // producto tenga que acordarlo (la misma regla que `fxEffectAt`).
-    out = "{\n    \"id\": 0, \"sharedId\": 0, \"name\": \"Bypass\", \"displayName\": \"Bypass\","
-          " \"family\": \"bypass\", \"aligned\": true, \"technicalName\": null, \"params\": [] }";
-
-    for (int i = 1; i <= fxNeuronikCatalogueSize(); ++i)
-    {
-        const auto entry = fxNeuronikEffectAt (i);
-
-        if (entry.effect == nullptr || entry.identity == nullptr)
-            continue;
-
-        out += ",\n    { \"id\": " + std::to_string (i)
-             + ", \"sharedId\": " + std::to_string (entry.identity->id)
-             + ", \"name\": \"" + escape (entry.identity->name)
-             + "\", \"displayName\": \"" + escape (entry.effect->displayName)
-             + "\", \"family\": \"" + escape (entry.identity->family)
-             + "\", \"aligned\": " + (entry.identity->aligned ? "true" : "false")
-             + ", \"technicalName\": \"" + escape (entry.effect->name)
-             + "\", \"params\": " + paramsAsJson (entry.effect) + " }";
-    }
-
-    return out;
-}
-
-//==============================================================================
-/**
-    Escribe `contents` en `path` de forma que un fallo a mitad NO pueda dejar un
-    fichero a medias, y que el fichero bueno anterior siga intacto.
-
-    Escribe a `<path>.tmp`, lo relee para confirmar que ha llegado entero, y solo
-    entonces lo renombra encima del destino. Es el patron de PUBLICAR un
-    fichero y no de guardar uno: el destino lo lee la pagina, y un
-    `fx-catalog.generated.json` a medias es un modulo de efectos entero que no
-    se puede pintar.
-*/
-bool writeAtomically (const std::string& path, const std::string& contents,
-                      std::string& error)
-{
-    namespace fs = std::filesystem;
-
-    const std::string temporary = path + ".tmp";
-
-    // Un temporal de una tirada anterior que se quedo a medias no puede
-    // ensuciar esta: `trunc` lo pisa entero.
-    {
-        std::ofstream out (temporary, std::ios::binary | std::ios::trunc);
-
-        if (! out)
-        {
-            error = "no se pudo abrir el temporal para escribir: " + temporary;
-            return false;
-        }
-
-        out << contents;
-
-        if (! out)
-        {
-            error = "fallo al escribir el temporal: " + temporary;
-            std::error_code ignored;
-            fs::remove (temporary, ignored);
-            return false;
-        }
-    }
-
-    // RELEER, y no confiar en que el `ofstream` no ha mentido. Un disco lleno o
-    // un antivirus que corta la escritura se muestran aqui y no cuando la
-    // pagina intente importar el JSON.
-    {
-        std::ifstream back (temporary, std::ios::binary);
-
-        if (! back)
-        {
-            error = "no se pudo releer el temporal: " + temporary;
-            std::error_code ignored;
-            fs::remove (temporary, ignored);
-            return false;
-        }
-
-        const std::string readBack ((std::istreambuf_iterator<char> (back)),
-                                    std::istreambuf_iterator<char>());
-
-        if (readBack != contents)
-        {
-            error = "el temporal releido no coincide con lo escrito ("
-                  + std::to_string (readBack.size()) + " bytes leidos, "
-                  + std::to_string (contents.size()) + " escritos): " + temporary;
-            std::error_code ignored;
-            fs::remove (temporary, ignored);
-            return false;
-        }
-    }
-
-    // En POSIX `rename` pisa el destino; en Windows falla si ya existe, asi que
-    // hay que apartarlo antes. El `remove` deja una ventana en la que el
-    // destino no existe, pero dura microsegundos y es mucho menor que la que
-    // abria escribir encima: un fichero a medias dura hasta el siguiente
-    // arranque de la pagina.
-    std::error_code renameError;
-
-    fs::rename (temporary, path, renameError);
-
-    if (renameError)
-    {
-        std::error_code removeError;
-        fs::remove (path, removeError);
-
-        if (removeError)
-        {
-            error = "no se pudo apartar el destino " + path + ": " + removeError.message();
-            std::error_code ignored;
-            fs::remove (temporary, ignored);
-            return false;
-        }
-
-        fs::rename (temporary, path, renameError);
-
-        if (renameError)
-        {
-            error = "no se pudo renombrar " + temporary + " a " + path
-                  + ": " + renameError.message();
-            std::error_code ignored;
-            fs::remove (temporary, ignored);
-            return false;
-        }
-    }
-
-    return true;
-}
-
-} // namespace
 
 //==============================================================================
 /**
@@ -361,8 +129,8 @@ std::string fxCatalogAsJson()
            " sabe cuantos acepta. La columna params del contrato compartido cuenta los"
            " mandos de la implementacion de ABDEep y no es trasladable.\",\n";
     out += "  \"numSlots\": " + std::to_string (abd::dsp::kFxNumSlots) + ",\n";
-    out += "  \"maxParams\": " + std::to_string (maxParamsInCatalogue()) + ",\n";
-    out += "  \"effects\": [\n    " + effectsAsJson() + "\n  ]\n";
+    out += "  \"maxParams\": " + std::to_string (detail::maxParamsInCatalogue()) + ",\n";
+    out += "  \"effects\": [\n    " + detail::effectsAsJson() + "\n  ]\n";
     out += "}\n";
 
     return out;
@@ -427,10 +195,10 @@ bool writeFxCatalogArtifacts (const std::string& directory, std::string& error)
     const std::string json = fxCatalogAsJson();
     const std::string js   = fxCatalogAsJavaScript();
 
-    if (! writeAtomically (jsonPath, json, error))
+    if (! detail::writeAtomically (jsonPath, json, error))
         return false;
 
-    if (! writeAtomically (jsPath, js, error))
+    if (! detail::writeAtomically (jsPath, js, error))
         return false;
 
     return true;

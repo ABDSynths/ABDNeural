@@ -447,7 +447,8 @@ describe('xyPad / las dos vistas de MODELOS (mudanza al centro, 8.3)', () => {
                                      // cambia de palabras, este test falla y hay
                                      // que revisar los dos textos a proposito.
     const pad = read('../src/ui/xyPad.js');
-    const visuals = read('../src/ui/visuals.js');
+    const padCorners = read('../src/ui/parts/xyPadCorners.js');
+    const visuals = read('../src/ui/visuals-model-slots.js');
 
     expect(CORNER_KEYBOARD_HINT).toBe(literal);
 
@@ -462,7 +463,7 @@ describe('xyPad / las dos vistas de MODELOS (mudanza al centro, 8.3)', () => {
     // uso; escribirla entre comillas, no (y eso es justo lo de arriba).
     const uses = (text) => text.split('${CORNER_KEYBOARD_HINT}').length - 1;
 
-    expect(uses(pad), 'los dos titles de esquina interpolan la constante').toBe(2);
+    expect(uses(padCorners), 'los dos titles de esquina interpolan la constante').toBe(2);
     expect(uses(visuals), 'el item de la ayuda interpola la constante').toBe(1);
   });
 });
@@ -536,7 +537,7 @@ describe('xyPad / el anillo exterior de morph-Z (FASE 10)', () => {
    * con `document.elementFromPoint`.
    */
   it('el interior NO es del aro: su caja deja pasar el puntero y el trazo sigue siendo suyo', () => {
-    const styles = read('../src/styles/main.css');
+    const styles = read('../src/styles/xy-pad.css');
     const container = cssBlock(styles, '.xy-pad__zring');
     const hit = cssBlock(styles, '.xy-pad__zring .zring-hit');
 

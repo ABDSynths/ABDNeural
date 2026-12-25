@@ -35,10 +35,13 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
 
 /** Los ids que el store posee del bus del hueco 1. Los huecos 2..4 no tienen
-    ninguno: por eso el modulo se construye con un solo juego de controles. */
+    ninguno: por eso el modulo se construye con un solo juego de controles.
+    Son los doce del bus del APVTS (`kFxBusParams`); el modulo solo pinta los
+    que declara el efecto de cada hueco. */
 const BUS_1 = [
   'fx1Type', 'fx1Gain', 'fx1Mix',
-  'fx1Param1', 'fx1Param2', 'fx1Param3', 'fx1Param4',
+  'fx1Param1', 'fx1Param2', 'fx1Param3', 'fx1Param4', 'fx1Param5', 'fx1Param6',
+  'fx1Param7', 'fx1Param8', 'fx1Param9', 'fx1Param10', 'fx1Param11', 'fx1Param12',
 ];
 
 const busControls = (ids = BUS_1) => ids.map(describeControl).filter(Boolean);

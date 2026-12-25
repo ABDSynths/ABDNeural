@@ -1,0 +1,117 @@
+/**
+ * NEURONiK — resumen de la matriz de modulacion (lienzo).
+ */
+
+.mod-summary {
+  display: grid;
+  gap: 3px;
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  height: var(--abd-env-body, 164px);
+}
+
+.mod-summary__row {
+  display: grid;
+  grid-template-columns: 5px 14px minmax(0, 1fr) auto minmax(0, 1fr) 46px;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px;
+  font-size: var(--text-sm, 9px);
+  background: color-mix(in srgb, var(--color-text-main) 3%, transparent);
+  border-radius: 4px;
+}
+
+button.mod-summary__row {
+  appearance: none;
+  font: inherit;
+  width: 100%;
+  color: inherit;
+  text-align: left;
+  border: none;
+  cursor: pointer;
+}
+
+button.mod-summary__row:hover {
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+}
+
+button.mod-summary__row:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.mod-summary__slot {
+  color: var(--color-text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.mod-summary__source {
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mod-summary__arrow {
+  color: var(--color-text-dim);
+}
+
+.mod-summary__destination {
+  color: var(--color-text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mod-summary__amount {
+  color: var(--color-accent);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Conmutador de ruta local del pad (ficha MATRIZ, cabecera). */
+.mod-route {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+}
+
+.mod-route__toggle {
+  appearance: none;
+  font: inherit;
+  font-size: var(--text-2xs, 8px);
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  color: var(--color-text-dim);
+  background: transparent;
+  border: 1px solid var(--color-text-dim);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.mod-route__toggle.is-on {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+}
+
+.mod-route__toggle:disabled,
+.mod-route__source:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.mod-route__source {
+  font: inherit;
+  font-size: var(--text-2xs, 8px);
+  line-height: 1;
+  letter-spacing: 0.08em;
+  padding: 2px 4px;
+  color: var(--color-accent);
+  background: var(--color-panel-surface);
+  border: 1px solid var(--color-accent);
+  border-radius: 3px;
+  max-width: 76px;
+}

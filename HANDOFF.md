@@ -52,6 +52,7 @@ lo de la primera mitad del fichero cuenta cómo se llegó, no qué es cierto hoy
 - [2026-09-28 — el resumen final de build.bat dice QUE superficie fallo](#2026-09-28-el-resumen-final-de-buildbat-dice-que-superficie-fallo) — el resumen final de build.bat dice QUÉ superficie falló
 - [2026-09-28 — la bancada tolera un arranque en frio del WebView2 (reintenta, y espera mas)](#2026-09-28-la-bancada-tolera-un-arranque-en-frio-del-webview2-reintenta-y-espera-mas) — la bancada tolera un arranque en frío del WebView2
 - [2026-09-28 — la regresion visual del lienzo puede correr sola (Windows, en cada push)](#2026-09-28-la-regresion-visual-del-lienzo-puede-correr-sola-windows-en-cada-push) — la regresión visual del lienzo puede correr sola
+- [2026-12-10 — El guard del paquete compartido carga el barrel con Vite, y el estado de las referencias visuales](#2026-12-10--el-guard-del-paquete-compartido-carga-el-barrel-con-vite-y-el-estado-de-las-referencias-visuales) — por que Node no sirve para el guard y como estan las referencias visuales
 
 ### Contrato de parámetros, presets y puente
 
@@ -9314,3 +9315,303 @@ porque son la explicacion en voz alta de lo que la cuenta ya implica.
 > Canon: una comprobacion que no cae con ninguna mutacion no esta vigilando nada,
 > aunque el codigo que vigila sea correcto. Se queda, pero anotado como lo que es:
 > una segunda red que la aritmetica ya cubre, no una prueba.
+
+## 2026-12-10 — El guard del paquete compartido carga el barrel con Vite, y el estado de las referencias visuales
+
+Dos cosas que la proxima sesion no tiene que volver a investigar: por que el guard
+del paquete compartido no puede usar Node, y en que quedaron las referencias de la
+regresion visual.
+
+### El guard carga el barrel con Vite, no con `import()` de Node
+
+`WebUI/e2e/support/sharedPackage.js` comprueba que `@abdsynths/shared/components`
+exporta lo que la WebUI importa. Antes lo hacia con un `import()` de Node del
+`index.js` del barrel. **Ese import no puede funcionar**, y no es un problema de
+una version de Node: el barrel arrastra tres cosas que solo resuelve un
+empaquetador.
+
+| Lo que hay en el grafo | Que dice Node | Que hace Vite |
+|---|---|---|
+| `import './minMg-panel.css'` (`Components/SynthEngines/MinMg/MinMgEnginePanel.js`) | `ERR_UNKNOWN_FILE_EXTENSION`; bajo Playwright, `Unexpected token (7:0)` porque intenta parsear el CSS como JS | lo trata como modulo de estilo y sigue |
+| `from '../SysEx/codec'` sin extension (12 contratos de modelos + el adaptador AIRA) | `ERR_MODULE_NOT_FOUND` | resuelve la extension (`.ts`) |
+| `import ... from '.../roland_d50.json'` | exige el atributo `with { type: 'json' }` | lo acepta con o sin atributo |
+
+El sintoma que se veia era `EL PAQUETE COMPARTIDO NO SIRVE ... el barrel esta ahi
+pero no se puede importar`, y cambiaba de texto segun el orden del grafo: primero
+el `codec` sin extension, luego el JSON, luego el CSS. Arreglar solo la extension
+no bastaba: con el `codec` arreglado, el siguiente muro era el `.css`, y ese no se
+arregla desde el fuente.
+
+**Como se carga ahora** (en ese mismo fichero):
+
+```js
+const { createServer } = await import('vite');
+const server = await createServer({
+  configFile: false, root: raizWebUI, appType: 'custom', logLevel: 'error',
+  server: { middlewareMode: true, hmr: false, watch: null },
+});
+barrelCargado = await server.ssrLoadModule(requireDesde.resolve('@abdsynths/shared/components'));
+await server.close();
+```
+
+- `configFile: false` a proposito: no hace falta el config de la app y se evita
+  arrancar sus plugins.
+- El modulo se cachea en `barrelCargado` (module scope) porque el guard corre en
+  los 17 tests visuales: montar y cerrar Vite en cada uno cuesta mas que la captura.
+- Medido: 558 exportaciones y las 19 que pide `EXPORTACIONES` presentes.
+- Si el barrel no carga, el guard dice que se carga con Vite y que si falla ahi la
+  pagina tampoco lo carga.
+
+**Ademas, en ABDShared** (13 ficheros de `Code/BankManager/Contracts`): `'../SysEx/codec'`
+y `'../SysEx/orchestration'` pasan a llevar `.ts`, y los imports de JSON que no lo
+llevaban llevan `with { type: 'json' }`. Node sigue sin poder cargar el barrel por el
+CSS, pero esos dos arreglos son correctos por si solos.
+
+**Ruido conocido:** el guard avisa de rutas del paquete que su lista `RUTAS` no
+cubre. Ya estan anadidas `components/unit-kit` y `styles/components/unit-kit.css`.
+Si aparece otro aviso, es que la WebUI importa una ruta nueva: se anade a `RUTAS`.
+
+### Estado de las referencias visuales: 15 de 17 en rojo, y por que
+
+`NEURONiK_WebUiVisualRegression` compara 17 capturas con `WebUI/e2e/snapshots`.
+Hoy pasan `ficha modMatrix`, `ficha envelopes`, el test del arco de los knobs y el
+de las agujas; fallan 15.
+
+Las referencias de HEAD son del **2026-10-03** (commit `test(e2e): la regresion
+visual falla pronto y dice que fallo`). Medido el 2026-12-10, lienzo entero:
+**180.223 px distintos (14%)**; ficha oscillator 3.426, lfo 697, filter 328. La
+diferencia empieza en y=66 y llega a y=898: la pagina se recoloco entera, no es
+una mancha.
+
+**Las tres causas, ya identificadas (no hace falta repetir la investigacion):**
+
+1. **Fila del LCD con su D-pad.** Viene de `Components/LcdDisplay` de ABDShared
+   (creado el 2026-12-01, `d29ee77`; el CSS `Assets/styles/components/lcd.css`
+   entra el 2026-12-10, `cc74a63`). `WebUI/src/ui/lcdTop.js` monta el componente
+   desde septiembre. **Es intencionado**, y ademas es contrato: la direccion 4b del
+   selftest mide esa fila y exige los 6 botones del D-pad dentro del chasis de 54 px.
+2. **Etiquetas de las teclas (Z X C V...).** Las pinta el teclado compartido
+   `@abdsynths/midi-keyb` (`keyboard.js`, clase `.kbd-qwerty-label`). La WebUI no
+   pasa opcion para encenderlas ni apagarlas: vienen por defecto. Ningun test de
+   este repo las mide.
+3. **Pie: se fue la tira de ejes S950 y se ve la linea `<code>` con el estado.**
+   `WebUI/src/ui/panel.js` (-15) y `styles/main.css` (-107, las reglas
+   `.s950-axes*`) tienen esa retirada commiteada en `8e13610` (2026-12-10). La linea `<code>` no es
+   nueva ni es un fallo: es el contrato que el host parsea como JSON, y su CSS ya
+   la deja visible (`display: block; max-height: 22px`). Se ve porque la tira de
+   arriba ya no la tapa.
+
+**Lo que se hizo el 2026-12-10, en ese orden.** El WIP del S950 se commiteo en
+`8e13610` (seis modulos, seis tests, el bloque del panel y 107 lineas de CSS), y
+despues se regeneraron las referencias UNA vez con
+`npx playwright test e2e/visual.spec.js --update-snapshots`: se reescribieron 15
+de 17 (las mismas que estaban en rojo; `modMatrix` y `envelopes` no cambiaron ni
+un pixel) y una segunda corrida sin `--update` da **19/19 en verde**. Los PNG se
+revisaron antes de aceptarlos: las fichas solo cambian el dibujo del mando de
+UnitKit y los nombres del catalogo (`IMPULSE BOX` -> `IMPULSE MIX`); el LCD, las
+etiquetas del teclado y el pie estan donde decian las tres causas de arriba.
+
+**Un defecto que la retirada dejo a la vista, y que NO se toco:** la nota
+`.keys-note` (un `<p>` sin CSS: 16 px de fuente y 16 px de margen) se dibuja de
+y=912 a y=933, y el `<code>` del pie empieza en y=918: 16 px de caja solapada,
+en los dos temas. Antes la tapaba la tira del S950. Queda escrito y sin
+arreglar: es un cambio de reparto del pie, no de referencias.
+
+**Lo que conviene hacer, en este orden:**
+
+1. Decidir el pie: meter la nota QWERTY dentro de `.performance` o esconderla.
+   Cualquier arreglo mueve el pie y pedira regenerar las 15.
+2. Si las etiquetas del teclado no se quieren, se apagan desde
+   `WebUI/src/ui/keyboard.js`. Si el JSON del pie no se quiere ver, es un cambio de
+   CSS aparte, no una referencia nueva.
+3. Para que no vuelva a pasar: el fallo de la regresion visual deberia decir que
+   commit de ABDShared se pinto. Hoy no lo dice, y el cambio vino de alli.
+## 2026-12-10 — El arnes del puente corre sin JUCE en `dry/`: diez direcciones dentro y cinco fuera
+
+`dry/BridgeSelftest.h` es el arnes del puente portado: la misma maquina de
+estados de diez direcciones, con el mundo detras de `dry/SelftestHost.h` y sin
+un solo tipo de JUCE. `dry/SelftestJson.h` es el lector de JSON minimo y
+`dry/ScriptedHost.h` el host de pruebas, que contesta al instante y avanza un
+reloj virtual (por eso ZRING puede medir periodos sin dormir).
+
+**La interfaz de host** son operaciones con nombre, no guiones: `readNeedles`,
+`pressRandomize`, `readMatrix`, `readZring`... del lado de la pagina, y
+`parameterNormalized`, `setParameterReal`, `heldNotes`, `loadModel`,
+`ccForParam` del lado del motor. Los guiones siguen viviendo en
+`Source/WebUI/BridgeSelftest.h`: el host del plugin los traduce y el de pruebas
+contesta con un JSON, asi que no hay dos copias del contrato de la pagina.
+
+**Dentro (10):** MATRIZ, MODELOS, AGUJA, NATIVO -> JS, JS -> NATIVO, GENERAL,
+MIDI, MIDI-CC, ACCIONES (con la pasada de congelados) y ZRING. Los margenes son
+los del arnes con JUCE: 0.02 en los dos saltos del control base, 0.08 en la
+coherencia aguja<->motor, 0.01 en la gemelidad, 2 objetivos de holgura en el
+sorteo y 300..800 ms entre cristas del arco.
+
+**Fuera (5), y por que:** ENV-RUTAS, VOLVER y RESUMEN-RUTAS miden la navegacion
+entre cajones (opener, velo, boton de vuelta, slot resaltado); MORPH y ESQUINA
+miden gestos con PointerEvent y hit-testing del pad. Un host guionizado puede
+devolver `opened` o `highlighted`, pero eso comprobaria el guion y no la pagina,
+y en seco no hay cajas del DOM que medir.
+
+**Medido:** `ctest --test-dir build_dry -C Release` da 2/2 en 0,25 s
+(`NEURONiK_DrySelftest` 0,21 s y `NEURONiK_DryHarness` 0,03 s). La prueba corre
+las diez direcciones con el host sano (10/10, `RESULT: OK`) y con tres fallos
+inyectados —la pagina miente en `masterLevel`, el learn del LCD no llega al
+motor, y el sorteo mueve lo congelado— y exige que cada uno tumbe SU veredicto.
+
+**Lo que NO se hizo, y es el siguiente paso:** `Source/WebUI/BridgeSelftest.h`
+sigue siendo el arnes que corre el plugin. Convertirlo en el adaptador (que
+implemente `SelftestHost` con los guiones que ya tiene y el APVTS) es lo que
+quita la duplicacion; hoy conviven los dos, y el de `dry/` es la version sin
+JUCE que fija el comportamiento.
+## 2026-12-10 — Linea base medida y la bancada WebPilotHost retirada
+
+**La linea base, medida en esta pasada.** `ctest --test-dir build-reference -C
+Release` da **55/55 en 191,88 s**. La 54 (regresion visual) pasa con las
+referencias regeneradas hoy; la 53 y la 55 tambien. `npm test` en `WebUI/` da
+**541/541 en 34 ficheros** y `security_scan.mjs --dir WebUI` da **0
+violaciones**. `build.bat` sigue modificado (+17 lineas, finales LF) y no se
+toco; `build_wasm.bat` no se ha corrido porque el `.wasm` del worklet trae
+cambios ajenos sin commitear.
+
+**La bancada se retiro.** Se borraron `Source/WebPilotHost.cpp`, su bloque de
+90 lineas en `CMakeLists.txt`, `SelftestLog::bench()` —que solo usaba ella— y
+su linea en `.github/clang-format-baseline.txt`. El motivo que la mantenia viva
+ya no existia: era la unica superficie que montaba el panel nativo
+(`ParameterPanel`) y el `XYPad`, y esos se fueron con `Source/UI`; el arnes del
+puente lo corre el editor. `NEURONiK_Standalone` compila despues del cambio, y
+el subconjunto 19/24/44/46/48 pasa.
+
+**Lo que sigue faltando, en el orden del plan:** el procesador y el editor JUCE
+(`Source/Main/NEURONiKProcessor.*`, `NEURONiKEditor.*`) y la app ModelMaker,
+que exigen decidir como queda el plugin sin la cascara JUCE; `dry/` como build
+canonico; el WASM sin JUCE (hoy C++17, compila contra JUCE y mantiene el parche
+de `juce_ThreadPriorities_native.h`); la UX MCD entera (SynthNavBar,
+AboutDialog, I18n, temas, FileDropRouter...); los bancos sobre `banksRootDir` y
+su ADR-011; y el cierre, que depende de todo lo anterior.
+
+## 2026-12-10 — Los dos arneses son uno: las diez direcciones viven en `dry/`
+
+**Hecho.** `Source/WebUI/BridgeSelftest.h` ya no copia las diez direcciones: incluye
+`dry/BridgeSelftest.h`, implementa `neuronik::selftest::Host` en `PageHost` (guiones
+de WebView2 para la pagina, APVTS y procesador para el motor) y corre el `Harness`
+comun para MATRIZ..ZRING. En el fichero del plugin quedan solo las cinco que
+necesitan el DOM vivo (ENV-RUTAS, VOLVER, RESUMEN-RUTAS, MORPH, ESQUINA), los
+guiones y la guarda de vida. La corrida prepara una ruta ENV y abre el cajon de
+MATRIZ, hace esas cinco y despues el arnes comun, que cierra el veredicto.
+
+**Puente entre los dos.** `Harness` acepta un `onDone` y un `logResult`: el plugin
+cierra su RESULT con las cinco de la pagina y el host en seco conserva su traza.
+El JSON de las agujas viaja tal cual desde la pagina (`PageHost::readNeedles`) y
+el arnes acepta sus nombres (`canvasAmp/ampLevel/blocksAmpLevel...`); la rueda
+vuelve a 0..127. Las cajas del LCD viajan crudas: la regla de que quepan es del
+arnes (ver la entrada siguiente). La lista de modelos de MODELOS pasa a los
+cuatro nombres reales del banco (CZ-BASS1, CZ-HAMOG, CZ-PAD1, CZ-SWEP1).
+
+**Medido.** `NEURONiK` (VST3) y `NEURONiK_Standalone` compilan; `ctest --test-dir
+build_dry -C Release` da **2/2**; `ctest --test-dir build-reference -C Release` da
+**52/55**. Las tres que fallan son las e2e de WebUI (53/54/55): el build de la
+pagina no resuelve `@abdsynths/bank-manager-workspace`, importado por
+`ABDShared/Components/BankManager/workspaceBackupModal.js`, un fichero NUEVO sin
+trackear. No lo toca este cambio.
+
+**De paso, por la retirada de la bancada.** El contrato del puente
+(`WebUI/contracts/bridge-protocol.json`, `DOCS/BRIDGE_PROTOCOL.md`) y el guard de
+direccion (`Tests/webviewBridgeDirectionTest.mjs`) ya no nombran
+`Source/WebPilotHost.cpp`; esos dos tests (41 y 43) vuelven a pasar.
+
+## 2026-12-10 — Los huecos del arnes en seco: barras ENV y geometria del LCD
+
+**Portado, no dado por bueno.** Las dos cosas que el arnes en seco se creia:
+las barras ENV del cajon de la matriz y la fila del LCD. Ahora AGUJA mide las
+barras de las DOS vistas (cajon y resumen), su nivel contra la aguja y su
+gemelidad (0.01, la misma que las curvas) en el sostenido y en el release;
+`readLcdGeometry` devuelve las CAJAS y la regla de que quepan (54 de layout,
+seis botones, ninguno recortado, dos lineas dentro de la pantalla) vive en
+`checkLcdGeometry` del arnes, no en el host. El host del plugin ya solo lee el
+DOM y entrega los rects; su traza de cajas se mantiene.
+
+**El contrato.** `ScriptedHost` gana `barsDiverge` (el resumen pinta 0.05 menos)
+y `lcdRowClipped` (51 de layout y un boton fuera). `HarnessTest` corre los dos:
+AGUJA y MIDI-CC fallan, y el RESULT global cae. El host sano exige en la traza
+`gemelas OK` y `fila del LCD: fila 54 de layout`, para que quitar la medida
+rompa la prueba en vez de pasar en silencio. `ctest --test-dir build_dry` da
+2/2; `NEURONiK` y `NEURONiK_Standalone` compilan.
+
+## 2026-12-11 — El plugin deja de ser un AudioProcessor de JUCE
+
+**El target.** `NEURONiK` ya no lo crea `juce_add_plugin`: `NEURONiK_Engine`
+(STATIC, C++20) compila la lista DSP y `ABDNeuronikPluginAdapter.cpp`, y
+`abd_add_synth_plugin` emite CLAP, VST3, VST2 y Standalone desde
+`IPluginEngine`. `NEURONiKProcessor` y `NEURONiKEditor` NO entran en el binario;
+la pagina sigue viajando embebida (`WebUI/dist`) y el `Standalone` la monta por
+CHOC. El fabricante del descriptor sale de `NEURONIK_MANUFACTURER_NAME` por
+`NEURONIK_VENDOR`, para que el bundle y el test no puedan discrepar.
+
+**Runtime.** `CMAKE_MSVC_RUNTIME_LIBRARY` pasa a `/MT` en todo el arbol, como el
+build en seco: PluginWrapper, clap-wrapper, libremidi y miniaudio son `/MT`, y
+mezclar `/MD` no enlaza (LNK2038).
+
+**Los tests que dependian del shell.** Los cinco que lo usan como SUJETO
+(`StatePersistenceTest`, `OutputBusDeclaredTest`, `ModelSlotTest`,
+`MemoryBudgetTest`, `FactoryPresetAudioTest`) siguen compilando
+`NEURONIK_SOURCES` en su propio ejecutable y pasan: prueban el processor retirado,
+no el binario que se envia. `Vst3LoadTest` se adapta al VST3 de UN SOLO fichero
+de clap-wrapper: sin `moduleinfo.json` externo (el fabricante se comprueba en el
+scan) y con la familia MIDI renombrada a `MIDI/controller`. El E2E de la WebUI
+vuelve a resolver: `@abdsynths/bank-manager-workspace` estaba importado por
+`ABDShared/Components/BankManager` sin declararse; se añade al `package.json` de
+ABDShared y `pnpm install` lo enlaza.
+
+**Veredicto.** `NEURONiK_VST3` y `NEURONiK_Standalone` compilan; `ctest
+--test-dir build-reference` da 55/55 y `build_dry` 2/2.
+
+## 2026-12-11 — `Source/WebUI/BridgeSelftest.h` es el adaptador, no un segundo arnes
+
+**Lo que salio.** Las copias que quedaban en el fichero del plugin: `NeedleReading`
+con `parseNeedles`, `needlesHidden/Visible/Text` y `barsTrace` (sin uso),
+`checkLcdGeometry` con sus constantes (`lcdRowHeight`, `numLcdPadButtons`,
+`numLcdTextLines`) y las constantes que solo usaba el arnes en seco
+(`zringPeriodMinMs/Max`, `numMatrixCellsPerSlot`, `numPadOnlyTargets`,
+`midiCcSelfLearnNumber`, `numGeneralIds`). `PageHost::readLcdGeometry` ya no juzga:
+entrega el JSON crudo, y la regla de la fila la aplica `dry/BridgeSelftest.h`, que es
+donde viven el veredicto y sus margenes.
+
+**Lo que queda.** Los guiones de la pagina, el APVTS y el procesador (`PageHost`), la
+guarda de vida, el presupuesto y las cinco direcciones que necesitan el DOM vivo
+(ENV-RUTAS, VOLVER, RESUMEN-RUTAS, MORPH, ESQUINA).
+
+**Medido.** `NEURONiK_VST3` y `NEURONiK_Standalone` compilan. El plugin ya no compila
+el editor, asi que la comprobacion de este header es `NEURONiK_StatePersistenceTest`
+(compila `NEURONIK_SOURCES`), que tambien compila. No se abrio el plugin ni se corrio
+el selftest dentro de un host.
+## 2026-12-11 — El contrato de agujas es uno: el JSON real de la pagina
+
+**El cambio.** `dry/BridgeSelftest.h::parseNeedles` ya no acepta dos juegos de
+nombres: lee la forma EXACTA de `scriptReadNeedles` — `canvasAmp`,
+`canvasFilter`, `blocksAmp` y `blocksFilter` como objetos con su `visible`, los
+niveles en `ampLevel`/`filterLevel`/`blocksAmpLevel`/`blocksFilterLevel`, las
+barras ENV en `bars` y el medidor en `meter {hidden, active}`. `ScriptedHost`
+contesta con esa misma forma (y calcula `y` como la pagina: 46 - 44*nivel) en vez
+de inventar `visible`/`amp`/`filter`/`meterHidden`. Fuera los alias: si la pagina
+cambia la forma, el arnes en seco lo ve como ILEGIBLE en vez de medir otra cosa.
+
+**Medido.** `ctest --test-dir build_dry -C Release` da 2/2 (`DrySelftest` y
+`DryHarness`, con las gemelas OK y la fila del LCD medidas sobre la forma nueva).
+`NEURONiK_StatePersistenceTest` compila (es el target que compila el editor, que
+incluye el adaptador) y pasa.
+## 2026-12-11 — `dry/` formateado y con finales de linea LF
+
+**Formato.** clang-format con `.clang-format` sobre los cinco ficheros del arnes
+en seco: `dry/BridgeSelftest.h`, `SelftestHost.h`, `SelftestJson.h`,
+`ScriptedHost.h` y `HarnessTest.cpp`. Finales de linea a LF, como pide
+`.gitattributes` (`*.h` y `*.cpp` con `eol=lf`).
+
+**Aviso de version.** `dry/BridgeSelftest.h` no termina con clang-format 18.1.8:
+las lambdas anidadas a seis niveles lo dejan colgado, con cualquier rango de
+lineas y tambien con la salida ya formateada. Se formatea con clang-format
+22.1.3 (el del Visual Studio 18) y esa salida es estable al repetirla. Los otros
+cuatro ficheros pasan `--dry-run --Werror` con 18.1.8.
+
+**Medido.** `cmake --build build_dry --config Release` compila y `ctest --test-dir
+build_dry -C Release` da 2/2.

@@ -14,7 +14,6 @@ El protocolo del puente de parámetros entre el host JUCE y la WebUI (WebView2) 
 ```text
 WebUI/contracts/bridge-protocol.json        EL contrato (fuente versionada)
 Source/WebUI/ParameterBridge.h              literales del lado nativo (BridgeProtocolVersion, EventIds, Actions, Gestures)
-Source/WebPilotHost.cpp                     transporte nativo de la bancada WebView2
 Source/WebUI/NeuronikWebView.h              transporte nativo del editor del plugin
 WebUI/src/bridge/bridgeCore.js              literales del lado JS
 DOCS/BRIDGE_PROTOCOL.md                     este documento

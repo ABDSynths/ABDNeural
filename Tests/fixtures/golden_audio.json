@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "engineId": "neuronik",
+  "rmsL": 0.20153569,
+  "rmsR": 0.20153569,
+  "peakL": 0.88526022,
+  "peakR": 0.88526022,
+  "dcL": -0.00002784,
+  "dcR": -0.00002784,
+  "lowBandRms": 0.11320344,
+  "midBandRms": 0.14253982,
+  "highBandRms": 0.04427387,
+  "zeroCrossRate": 0.04913889,
+  "nanInfCount": 0
+}

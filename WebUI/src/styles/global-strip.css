@@ -1,0 +1,47 @@
+/**
+ * NEURONiK — franja de estado de GLOBAL & MASTER.
+ */
+
+.global-strip {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 8px;
+  background: color-mix(in srgb, var(--color-text-main) 3%, transparent);
+  border: 1px solid var(--color-panel-border);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: var(--text-sm, 9px);
+}
+
+.global-strip:hover {
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+}
+
+.global-strip:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.global-strip__chip {
+  display: flex;
+  gap: 4px;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.global-strip__label {
+  color: var(--color-text-dim);
+  font-size: var(--text-2xs, 7px);
+  letter-spacing: 0.08em;
+}
+
+.global-strip__value {
+  color: var(--color-text-main);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

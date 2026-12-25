@@ -117,3 +117,6 @@ build-wasm/
 # Local tool cache and workspace dependencies
 .codebase-memory/
 node_modules/
+
+# Build & local tool caches
+build*/

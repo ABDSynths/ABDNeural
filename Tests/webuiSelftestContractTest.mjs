@@ -122,11 +122,11 @@ const pageTests = listSources(path.join('WebUI', 'tests'));
 // FASE drawer compartido: el mueble vive en el paquete (hermano del repo).
 // Sus ficheros entran en el escaneo como dueños legitimos de anclajes.
 const sharedSources = [
-  '../ABDSharedAssets/components/drawer.js',
+  '../ABDShared/Components/Drawer/Drawer.js',
   // El pad XY de la ficha MODELOS es el componente compartido: la superficie que
   // el selftest agarra (`padSurface`) la publica el, no la pagina.
-  '../ABDSharedAssets/components/xypad.js',
-  '../ABDSharedAssets/styles/components/widgets.css',
+  '../ABDShared/Components/Controls/xyPadView.js',
+  '../ABDShared/Assets/styles/components/widgets.css',
 ].map((relative) => ({
   relative,
   text: fs.readFileSync(path.join(repositoryRoot, relative), 'utf8'),
@@ -159,8 +159,8 @@ const anchorOwners = {
   drawerTriggerAttribute: { files: ['WebUI/src/ui/panel.js'], pageForm: 'dataset.drawerTrigger' },
   // FASE drawer compartido: el dueño REAL de las clases es el componente
   // compartido (constants OPEN_CLASS/BACKDROP_CLASS de drawer.js).
-  openDrawerClass: { files: ['../ABDSharedAssets/components/drawer.js'] },
-  visibleBackdropClass: { files: ['../ABDSharedAssets/components/drawer.js'] },
+  openDrawerClass: { files: ['../ABDShared/Components/Drawer/Drawer.js'] },
+  visibleBackdropClass: { files: ['../ABDShared/Components/Drawer/Drawer.js'] },
   drawerSlotClass: { files: ['WebUI/src/ui/panel.js'], pageForm: 'drawer-slot' },
   // El arnes LEE el atributo como selector CSS (`[data-parameter-id="..."]`),
   // pero la pagina lo ESCRIBE con la API de dataset, asi que en su codigo la
@@ -181,7 +181,7 @@ const anchorOwners = {
   // escucha el gesto vive en el componente compartido; el aro y su arco son
   // overlay propio de la pagina (`ui/xyPad.js`).
   padVisual: { files: ['WebUI/src/ui/xyPad.js'], pageForm: "'model-xy'" },
-  padSurface: { files: ['../ABDSharedAssets/components/xypad.js'], pageForm: 'abd-xypad__pad' },
+  padSurface: { files: ['../ABDShared/Components/Controls/xyPadView.js'], pageForm: 'abd-xypad__pad' },
   zRing: { files: ['WebUI/src/ui/xyPad.js'], pageForm: 'xy-pad__zring' },
   zRingFill: { files: ['WebUI/src/ui/xyPad.js'], pageForm: 'zring-fill' },
   midiHelper: { files: ['WebUI/src/contracts/paramStore.js'] },

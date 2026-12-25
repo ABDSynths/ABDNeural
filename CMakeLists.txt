@@ -6,3 +6,4 @@ cmake_minimum_required(VERSION 3.22)
 # project(), C++20, ABDShared::PluginWrapper, abd_add_synth_plugin(),
 # VST3_TUID, BUNDLE_IDENTIFIER, AU identifiers.
 include("${CMAKE_CURRENT_LIST_DIR}/dry/CMakeLists.txt")
+enable_testing()

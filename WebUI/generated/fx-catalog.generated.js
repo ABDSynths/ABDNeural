@@ -13,7 +13,7 @@ export const FX_CATALOG = Object.freeze({
   "generatedFrom": "Source/DSP/FxCatalogue.h + ABDSharedCode/DspEffects/fxDefaultCatalogue()",
   "note": "El id y la familia vienen del vocabulario compartido de efectos; el numero y las tablas de los mandos vienen del MOTOR, que es el unico que sabe cuantos acepta. La columna params del contrato compartido cuenta los mandos de la implementacion de ABDEep y no es trasladable.",
   "numSlots": 4,
-  "maxParams": 4,
+  "maxParams": 7,
   "effects": [
     {
     "id": 0, "sharedId": 0, "name": "Bypass", "displayName": "Bypass", "family": "bypass", "aligned": true, "technicalName": null, "params": [] },
@@ -55,6 +55,32 @@ export const FX_CATALOG = Object.freeze({
         { "index": 0, "name": "rate", "min": 0.02, "max": 15, "default": 0.6, "skew": 0.45, "steps": 0 },
         { "index": 1, "name": "depth", "min": 0, "max": 1, "default": 0.5, "skew": 1, "steps": 0 },
         { "index": 2, "name": "feedback", "min": 0, "max": 1, "default": 0.25, "skew": 1, "steps": 0 }
+      ] },
+    { "id": 9, "sharedId": 61, "name": "Akai Derived Reverb", "displayName": "Akai Derived Reverb", "family": "reverb", "aligned": true, "technicalName": "akaiDerivedReverb", "params": [
+        { "index": 0, "name": "decay", "min": 0.1, "max": 12, "default": 2.4, "skew": 0.45, "steps": 0 },
+        { "index": 1, "name": "damping", "min": 0, "max": 1, "default": 0.45, "skew": 1, "steps": 0 },
+        { "index": 2, "name": "preDelay", "min": 0, "max": 250, "default": 20, "skew": 0.6, "steps": 0 },
+        { "index": 3, "name": "diffusion", "min": 0, "max": 1, "default": 0.55, "skew": 1, "steps": 0 }
+      ] },
+    { "id": 10, "sharedId": 62, "name": "Akai Derived Chorus", "displayName": "Akai Derived Chorus", "family": "chorus", "aligned": true, "technicalName": "akaiDerivedChorus", "params": [
+        { "index": 0, "name": "rate", "min": 0.05, "max": 8, "default": 0.85, "skew": 0.5, "steps": 0 },
+        { "index": 1, "name": "depth", "min": 0.1, "max": 16, "default": 4, "skew": 0.7, "steps": 0 },
+        { "index": 2, "name": "spread", "min": 0, "max": 1, "default": 0.55, "skew": 1, "steps": 0 }
+      ] },
+    { "id": 11, "sharedId": 63, "name": "Akai Derived Delay", "displayName": "Akai Derived Delay", "family": "delay", "aligned": true, "technicalName": "akaiDerivedDelay", "params": [
+        { "index": 0, "name": "time", "min": 0.005, "max": 2, "default": 0.375, "skew": 0.35, "steps": 0 },
+        { "index": 1, "name": "feedback", "min": 0, "max": 0.95, "default": 0.42, "skew": 1, "steps": 0 },
+        { "index": 2, "name": "damping", "min": 0, "max": 1, "default": 0.35, "skew": 1, "steps": 0 },
+        { "index": 3, "name": "mode", "min": 0, "max": 2, "default": 0, "skew": 1, "steps": 3 }
+      ] },
+    { "id": 12, "sharedId": 64, "name": "Akai S2000 Delay (derived)", "displayName": "Akai S2000 Delay (derived)", "family": "delay", "aligned": true, "technicalName": "akaiS2000Delay", "params": [
+        { "index": 0, "name": "time", "min": 0.01, "max": 0.9, "default": 0.18, "skew": 0.45, "steps": 0 },
+        { "index": 1, "name": "scale", "min": 0.5, "max": 2, "default": 1, "skew": 1, "steps": 0 },
+        { "index": 2, "name": "feedback", "min": 0, "max": 1, "default": 0.45, "skew": 1, "steps": 0 },
+        { "index": 3, "name": "damping", "min": 0, "max": 1, "default": 0.35, "skew": 1, "steps": 0 },
+        { "index": 4, "name": "rate", "min": 0.02, "max": 8, "default": 1.3, "skew": 1, "steps": 0 },
+        { "index": 5, "name": "depth", "min": 0, "max": 24, "default": 4, "skew": 1, "steps": 0 },
+        { "index": 6, "name": "mode", "min": 0, "max": 2, "default": 0, "skew": 1, "steps": 3 }
       ] }
   ]
 }

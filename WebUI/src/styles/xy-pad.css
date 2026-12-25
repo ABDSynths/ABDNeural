@@ -1,0 +1,132 @@
+/**
+ * NEURONiK — pad XY y anillo morph-Z (ficha MODELOS).
+ */
+
+.xy-pad {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.xy-pad .abd-xypad__corner[data-divergent='true'] {
+  color: var(--color-warning);
+}
+
+.xy-pad .abd-xypad__corner[data-clickable='true'] {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.xy-pad .abd-xypad__corner[data-clickable='true']:hover {
+  color: var(--color-accent);
+}
+
+.xy-pad .abd-xypad__corner[data-clickable='true']:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.xy-pad .abd-xypad__corner[data-clickable='true'][data-divergent='true']:hover {
+  color: var(--color-warning);
+  text-decoration: underline;
+}
+
+.xy-pad__readout-row {
+  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  color: var(--color-text-dim);
+  overflow: hidden;
+}
+
+.xy-pad__readout-row[data-divergent='true'] {
+  color: var(--color-warning);
+  background: color-mix(in srgb, var(--color-warning) 12%, transparent);
+  border-radius: 3px;
+}
+
+.xy-pad__readout-row .xy-pad__readout-z {
+  margin-left: 8px;
+}
+
+.xy-pad__readout-row .xy-pad__readout-z::before {
+  content: '';
+  display: inline-block;
+  width: 1px;
+  height: 9px;
+  margin-right: 6px;
+  vertical-align: -1px;
+  background: currentColor;
+  opacity: 0.45;
+}
+
+.xy-pad .abd-xypad__pad {
+  box-sizing: border-box;
+}
+
+/* --- anillo morph-Z (tercer eje del pad, FASE 10) --- */
+
+.xy-pad__zring {
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  outline: none;
+  pointer-events: none;
+}
+
+.xy-pad__zring svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.xy-pad__zring circle {
+  fill: none;
+}
+
+.xy-pad__zring .zring-track {
+  stroke: color-mix(in srgb, var(--color-accent) 18%, transparent);
+  stroke-width: 2.5;
+  pointer-events: none;
+}
+
+.xy-pad__zring .zring-hit {
+  stroke: transparent;
+  stroke-width: 11;
+  pointer-events: stroke;
+  cursor: grab;
+}
+
+.xy-pad__zring .zring-hit:active {
+  cursor: grabbing;
+}
+
+.xy-pad__zring .zring-fill {
+  stroke: var(--color-accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  pointer-events: none;
+  transition: stroke-dasharray 60ms linear;
+}
+
+/* arco de modulacion (destino 28) */
+.xy-pad__zring .zring-mod {
+  stroke: var(--color-mod-ring, var(--color-accent));
+  stroke-width: 4.5;
+  opacity: 0.45;
+  stroke-linecap: round;
+  pointer-events: none;
+  transition:
+    stroke-dasharray 60ms linear,
+    stroke-dashoffset 60ms linear;
+}
+
+/* focus visible solo por teclado */
+.xy-pad__zring:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 45%, transparent);
+}

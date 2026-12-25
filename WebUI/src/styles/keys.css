@@ -1,0 +1,10 @@
+/**
+ * NEURONiK — teclado (keys-strip, keys-toolbar, keys-status).
+ * Los estilos de .performance y los containers de ruedas/teclado viven en panel.css.
+ */
+
+.keys-strip {
+  display: flex;
+  gap: 14px;
+  align-items: stretch;
+}

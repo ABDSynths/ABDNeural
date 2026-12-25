@@ -164,7 +164,7 @@ export function createModelSlots({ onLoad = null, onForget = null } = {}) {
           ? `slot ${MODEL_SLOT_LABELS[error.slot] ?? error.slot}: ${error.detail}`
           : error.detail;
       } else if (notice) {
-        status.textContent = `${tone === 'warn' ? '⚠' : '✓'} ${notice.detail}`;
+        status.textContent = `${tone === 'warn' ? '!' : '✓'} ${notice.detail}`;
         status.dataset.state = tone;
         status.title = notice.slot >= 0
           ? `slot ${MODEL_SLOT_LABELS[notice.slot] ?? notice.slot}: ${notice.detail}`

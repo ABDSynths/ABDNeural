@@ -60,6 +60,10 @@ REM                    variable. Por eso el rojo sale en el paso 1 y el 2 se ve
 REM                    verde con los .exe de una pasada anterior, que es justo lo
 REM                    que el script avisa con "el build ha fallado a medias".
 REM
+REM                    Este script la resuelve solo, antes del paso 1: JUCE_PATH
+REM                    del entorno y, si no vale, ABDJUNiO601\JUCE junto a la
+REM                    suite. Ya no se depende del C:/JUCE de una maquina.
+REM
 REM ============================================================================
 
 setlocal EnableDelayedExpansion
@@ -70,6 +74,13 @@ for %%I in ("%~dp0..\..") do set "RAIZPADRE=%%~fI"
 set "ASSETS=%RAIZPADRE%\ABDSharedAssets"
 set "BUILD=%RAIZ%\build-reference"
 set "CONFIG=Release"
+
+REM --- JUCE: variable de entorno primero, repo hermano despues -----------------
+REM El CMakeLists.txt de ABDNeural busca JUCE_PATH y, si no, C:/JUCE. Se deja
+REM resuelto aqui para que una reconfiguracion de CMake (que ocurre sola cuando
+REM un CMakeLists es mas nuevo que generate.stamp) no se caiga por la ruta.
+if defined JUCE_PATH set JUCE_PATH=%JUCE_PATH:"=%
+if not defined JUCE_PATH if exist "%RAIZPADRE%\ABDJUNiO601\JUCE\CMakeLists.txt" for %%I in ("%RAIZPADRE%\ABDJUNiO601\JUCE") do set "JUCE_PATH=%%~fI"
 REM -- LOS DOS NUMEROS DEL PASO 2 --------------------------------------------
 REM
 REM TIMEOUT_CTEST: segundos que puede tardar un test antes de que ctest lo mate.
@@ -340,6 +351,7 @@ echo %T%========================================================================
 echo raiz ABDNeural   : %RAIZ%
 echo ABDSharedAssets  : %ASSETS%
 echo build            : %BUILD% (%CONFIG%)
+if defined JUCE_PATH (echo JUCE             : %JUCE_PATH%) else (echo JUCE             : sin definir: ni JUCE_PATH ni ABDJUNiO601\JUCE)
 
 REM ---------------------------------------------------------------------------
 REM  EL PROGRAMA COMPARTIDO DE NODE

@@ -1,0 +1,151 @@
+/**
+ * NEURONiK — fichas (cards) del lienzo.
+ */
+
+.canvas {
+  display: grid;
+  gap: var(--abd-band-gap);
+}
+
+.band {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--abd-band-gap);
+}
+
+.card {
+  display: grid;
+  grid-template-rows: var(--abd-card-header-h) 1fr;
+  gap: var(--abd-card-row-gap);
+  padding: var(--abd-card-pad);
+  box-sizing: border-box;
+  background: var(--color-panel-bg);
+  border: 1px solid var(--color-panel-border);
+  border-radius: 8px;
+}
+
+.card__heading {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.card__heading h2 {
+  margin: 0;
+  font-size: var(--text-md, 10px);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  white-space: nowrap;
+}
+
+.card__subtitle {
+  font-size: var(--text-2xs, 7px);
+  color: var(--color-text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card__action {
+  margin-left: auto;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px;
+  font-size: var(--text-2xs, 8px);
+  line-height: 1;
+  font-family: inherit;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  background: var(--color-panel-surface);
+  border: 1px solid var(--color-accent);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.card__action svg {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.card__action:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
+
+.card__action:disabled {
+  color: var(--color-text-dim);
+  border-color: var(--color-text-dim);
+  cursor: default;
+}
+
+.card__badge {
+  margin-left: auto;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  font-size: var(--text-2xs, 8px);
+  line-height: 1;
+  font-family: inherit;
+  letter-spacing: 0.12em;
+  color: var(--color-text-dim);
+  background: transparent;
+  border: 1px solid var(--color-text-dim);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.card__badge:hover {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
+
+.card__body {
+  display: grid;
+  gap: var(--abd-card-row-gap) 6px;
+  align-content: start;
+}
+
+.card__visual {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 0;
+}
+
+.card__visual svg {
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: visible;
+}
+
+/* Ficha con cajon: una columna */
+.card--drawer .card__body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Variante con FRONTAL (caja LFO): 2x2 en el lienzo */
+.card--drawer .card__body--frontal {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* GLOBAL & MASTER: cuerpo estira */
+.card[data-section-id='globalFull'] .card__body {
+  align-content: stretch;
+}
+.card[data-section-id='globalFull'] .cell--baseline {
+  height: auto;
+}
+
+/* MATRIZ: cuerpo estira */
+.card[data-section-id='modMatrix'] .card__body {
+  align-content: stretch;
+}

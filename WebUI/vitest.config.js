@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
+const bankManagerWorkspaceRoot = path.resolve(root, '../../ABDBankManager/packages/workspace/src');
 
 export default defineConfig({
   test: {
@@ -13,6 +14,11 @@ export default defineConfig({
     setupFiles: ['../../ABDShared/tests/setup.js'],
   },
   server: {
-    fs: { allow: [root, path.resolve(root, '../..')] },
+    fs: { allow: [root, path.resolve(root, '../..'), bankManagerWorkspaceRoot] },
+  },
+  resolve: {
+    alias: {
+      '@abdsynths/bank-manager-workspace': bankManagerWorkspaceRoot,
+    },
   },
 });

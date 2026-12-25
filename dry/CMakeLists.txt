@@ -1,27 +1,22 @@
 cmake_minimum_required(VERSION 3.22)
-
-if(APPLE AND NOT DEFINED CMAKE_OSX_ARCHITECTURES)
-    set(CMAKE_OSX_ARCHITECTURES "x86_64;arm64" CACHE STRING "Build Universal Binary for macOS" FORCE)
-endif()
-
 project(NEURONiK VERSION 1.0.0 LANGUAGES C CXX)
-
-set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)
 
 if(MSVC)
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 endif()
 
-# 1. ABDShared (100% JUCE-free modules + PluginWrapper)
-set(ABDSHARED_BUILD_AUTOUPDATER OFF CACHE BOOL "" FORCE)
-set(ABDSHARED_BUILD_HARDWAREDRIVERS OFF CACHE BOOL "" FORCE)
-set(ABDSHARED_BUILD_BANKMANAGER OFF CACHE BOOL "" FORCE)
-set(ABDSHARED_BUILD_AUDIOCOMPARATOR OFF CACHE BOOL "" FORCE)
-set(ABDSHARED_BUILD_PLUGINWRAPPER ON CACHE BOOL "" FORCE)
+if(DEFINED ENV{ABDSHARED_CODE_DIR} AND NOT DEFINED ABDSHARED_CODE_DIR)
+    set(ABDSHARED_CODE_DIR "$ENV{ABDSHARED_CODE_DIR}")
+endif()
+if(NOT DEFINED ABDSHARED_CODE_DIR)
+    set(ABDSHARED_CODE_DIR "${CMAKE_CURRENT_LIST_DIR}/../../ABDShared/Code")
+endif()
+set(ABDSHARED_CODE_DIR "${ABDSHARED_CODE_DIR}" CACHE PATH "Path to ABDShared Code directory")
 
-add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../../ABDShared/Code" "${CMAKE_BINARY_DIR}/ABDShared_build")
+include("${ABDSHARED_CODE_DIR}/PluginWrapper/PluginWrapper.cmake")
+abd_init_dry_project()
+add_subdirectory("${ABDSHARED_CODE_DIR}" "${CMAKE_BINARY_DIR}/ABDShared_build")
+include("${ABDSHARED_CODE_DIR}/PluginWrapper/SynthFactory.cmake")
 
 # 2. NEURONiK Pure C++20 DSP + PluginAdapter (0% JUCE)
 set(NEURONIK_ROOT "${CMAKE_CURRENT_LIST_DIR}/..")
@@ -35,10 +30,12 @@ endforeach()
 add_library(abdneural_engine STATIC
     ${NEURONIK_DRY_DSP_SOURCES}
     "${NEURONIK_ROOT}/Source/Main/ABDNeuronikPluginAdapter.cpp"
-)
-
-target_compile_definitions(abdneural_engine PUBLIC
-    NEURONIK_NO_JUCE=1
+    "${NEURONIK_ROOT}/Source/Main/ABDNeuronikPluginAdapterMidiAudio.cpp"
+    "${NEURONIK_ROOT}/Source/Main/ABDNeuronikPluginAdapterBridge.cpp"
+    "${NEURONIK_ROOT}/Source/Main/ABDNeuronikPluginAdapterJson.cpp"
+    "${NEURONIK_ROOT}/Source/Main/ABDNeuronikPluginAdapterPaths.cpp"
+    "${NEURONIK_ROOT}/Source/Main/ABDNeuronikPluginAdapterStorage.cpp"
+    "${NEURONIK_ROOT}/Source/Main/ABDNeuronikPluginAdapterModelJson.cpp"
 )
 
 target_include_directories(abdneural_engine PUBLIC
@@ -60,36 +57,13 @@ if(WIN32)
     target_link_libraries(abdneural_engine PUBLIC comdlg32 shell32 ole32)
 endif()
 
-# 3. Emit CLAP, VST3, VST2, AUv2 (macOS), and Standalone
-abd_add_synth_plugin(
+abd_declare_synth_plugin_from_manifest(
     TARGET NEURONiK
-    OUTPUT_NAME "NEURONiK"
+    ROOT_DIR "${NEURONIK_ROOT}"
     ENGINE_LIB abdneural_engine
-    WEBUI_DIST_DIR "${NEURONIK_ROOT}/WebUI/dist"
-    WEBUI_SOURCE_DIR "${NEURONIK_ROOT}/WebUI"
-    BUNDLE_IDENTIFIER "com.abdsynths.abdneuronik"
-    BUNDLE_VERSION "1.0.0"
-    VST3_TUID "414244534E524E4B000000000000000A"
-    AU_MANUFACTURER_NAME "ABD Synths"
-    AU_MANUFACTURER_CODE "ABDS"
-    AU_SUBTYPE_CODE "NRNK"
+    OUTPUT_NAME "NEURONiK"
+    VERSION "1.0.0"
 )
-
-set(NEURONIK_ROM_BANK_SIDECAR "${NEURONIK_ROOT}/Roland_D50.abdbank")
-if(NOT EXISTS "${NEURONIK_ROM_BANK_SIDECAR}")
-    set(NEURONIK_ROM_BANK_SIDECAR "${NEURONIK_ROOT}/Tests/fixtures/Roland_D50.abdbank")
-endif()
-if(EXISTS "${NEURONIK_ROM_BANK_SIDECAR}")
-    foreach(_tgt IN ITEMS NEURONiK_Standalone NEURONiK_VST3 NEURONiK_CLAP)
-        if(TARGET ${_tgt})
-            add_custom_command(TARGET ${_tgt} POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:${_tgt}>/FactoryBanks/NEURONiK"
-                COMMAND ${CMAKE_COMMAND} -E copy_if_different "${NEURONIK_ROM_BANK_SIDECAR}" "$<TARGET_FILE_DIR:${_tgt}>/FactoryBanks/NEURONiK/Roland_D50.abdbank"
-                COMMENT "Staging Roland_D50.abdbank sidecar seed next to ${_tgt}"
-            )
-        endif()
-    endforeach()
-endif()
 
 # 4. El selftest del motor en seco: sin JUCE, sin pagina y sin WebView2.
 #
@@ -132,3 +106,14 @@ if(WIN32)
 endif()
 
 add_test(NAME NEURONiK_DryHarness COMMAND NEURONiK_DryHarness)
+
+if(WIN32 AND TARGET NEURONiK_Standalone AND EXISTS "${NEURONIK_ROOT}/Assets/icons/abdneural.rc")
+    target_sources(NEURONiK_Standalone PRIVATE "${NEURONIK_ROOT}/Assets/icons/abdneural.rc")
+endif()
+
+abd_add_synth_tier1_gate(
+    TARGET ABDNeural_Tier1Gate
+    PLUGIN_TARGET NEURONiK
+    ENGINE_LIB abdneural_engine
+    GOLDEN_FILE "${NEURONIK_ROOT}/Tests/fixtures/golden_audio.json"
+)

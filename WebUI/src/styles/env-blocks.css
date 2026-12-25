@@ -1,0 +1,118 @@
+/**
+ * NEURONiK — env-blocks y env-block (ficha ENVOLVENTES, cajon).
+ */
+
+.env-blocks {
+  display: grid;
+  gap: 10px;
+}
+
+.env-block {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  background: color-mix(in srgb, var(--color-text-main) 3%, transparent);
+  border: 1px solid var(--color-panel-border);
+  border-radius: 6px;
+}
+
+.env-block__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.env-block__title {
+  font-size: var(--text-sm, 9px);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.env-block__goto {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  font-family: inherit;
+  font-size: var(--text-2xs, 8px);
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  background: var(--color-panel-surface);
+  border: 1px solid var(--color-accent);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.env-block__goto:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
+
+.env-block__goto:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.env-block__goto:disabled {
+  color: var(--color-text-dim);
+  border-color: var(--color-text-dim);
+  cursor: default;
+}
+
+.env-block__back {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  margin-top: 10px;
+  padding: 4px 12px;
+  font-family: inherit;
+  font-size: var(--text-2xs, 8px);
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-warning);
+  background: var(--color-panel-surface);
+  border: 1px solid var(--color-warning);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.env-block__back:hover {
+  background: color-mix(in srgb, var(--color-warning) 22%, transparent);
+}
+
+.env-block__back:focus-visible {
+  outline: 1px solid var(--color-warning);
+  outline-offset: 1px;
+}
+
+.env-block .abd-envpad--view {
+  height: 120px;
+  min-height: 0;
+  align-items: stretch;
+  justify-content: flex-end;
+}
+
+.env-block__routes {
+  display: grid;
+  gap: 3px;
+  align-content: start;
+  min-height: 18px;
+}
+
+.env-block__knobs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.env-block__knobs .cell {
+  height: auto;
+}
+
+.env-block__knobs .cell--knob {
+  --abd-knob-size: 40px;
+}

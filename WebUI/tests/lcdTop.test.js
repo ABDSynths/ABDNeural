@@ -21,7 +21,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { createLcdPanel } from '@abdsynths/shared/components';
 
-import { buildMenuTree, createLcdTop } from '../src/ui/lcdTop.js';
+import { buildMenuTree } from '../src/ui/lcdMenuTree.js';
+import { createLcdTop } from '../src/ui/lcdTop.js';
 import { FX_CATALOG } from '../generated/fx-catalog.generated.js';
 import { describeControl, defaultNormalizedState, getDescriptor } from '../src/contracts/parameters.js';
 import { SCREEN_PARAMETER_IDS } from '../src/contracts/screens.js';

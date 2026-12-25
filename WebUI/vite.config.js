@@ -10,10 +10,20 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 //     por NEURONiK_ParameterExport en el paso 2/9 de build.bat);
 //   - los tokens/widgets de @abdsynths/shared, que es un paquete del workspace.
 const repoRoot = path.resolve(root, '..');
+const bankManagerWorkspaceRoot = path.resolve(repoRoot, '../ABDBankManager/packages/workspace/src');
 
 export default defineConfig({
   // Rutas relativas: el host embebe la página y no sirve desde una raíz web.
   base: './',
+  resolve: {
+    alias: {
+      '@abdsynths/bank-manager-workspace': bankManagerWorkspaceRoot,
+    },
+  },
+  // Permitir importar archivos JSON desde @abdsynths/shared/components*
+  json: {
+    namedExports: true,
+  },
   // Los assets compartidos (bender.png del wheel, etc.) y el worklet viven en
   // WebUI/public — UNA sola copia, la de esta pagina. Hasta el ticket 8.4 este
   // publicDir apuntaba a WebPilot/public (el piloto era el dueno de los assets
@@ -21,7 +31,7 @@ export default defineConfig({
   // `dist/` (y de ahi los embebe el plugin).
   publicDir: path.resolve(root, 'public'),
   server: {
-    fs: { allow: [root, repoRoot, path.resolve(repoRoot, '../ABDShared'), path.resolve(repoRoot, '../ABDSharedAssets')] },
+    fs: { allow: [root, repoRoot, path.resolve(repoRoot, '../ABDShared'), bankManagerWorkspaceRoot] },
 
     // EL CALENTAMIENTO, y por que sin esto el webServer del probe se pasa de
     // presupuesto (medido el 2026-10-03).
@@ -61,9 +71,7 @@ export default defineConfig({
     },
   },
   build: {
-    // Salida propia: `WebUI/dist` es lo que embebe el PLUGIN (juce_add_binary_data),
-    // lo que sirve la bancada WebView2 y lo que sirve start.bat. Ya no hay una segunda
-    // exportacion a la que apuntar: el piloto se retiro (ticket 8.4).
+    // Salida propia: `WebUI/dist` es lo que embebe el PLUGIN (`dry/` PluginWrapper).
     outDir: 'dist',
     emptyOutDir: true,
     assetsDir: 'assets',

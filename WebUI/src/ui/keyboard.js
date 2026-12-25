@@ -57,11 +57,19 @@ export function mountKeyboard({ root, bridgeAvailable = false, callbacks = {} })
 
   // The containers must exist BEFORE createKeyboard: it renders the wheels into
   // them at construction time (and never again).
+  const COLLAPSE_KEY = 'abdsynths.keyboardCollapsed';
+  const collapsed = localStorage.getItem(COLLAPSE_KEY) === 'true';
+
   const keyboard = createKeyboard({
     containerId: KEYBED_ID,
     wheelPitchId: PITCH_WHEEL_ID,
     wheelModId: MOD_WHEEL_ID,
     panicBtnId: null,
+    enableCollapse: true,
+    collapsed,
+    onCollapseChange: (c) => {
+      try { localStorage.setItem(COLLAPSE_KEY, String(!!c)); } catch { /* ignore */ }
+    },
     onNoteOn: (noteNumber, velocity) => callbacks.onNoteOn?.(noteNumber, velocity),
     onNoteOff: (noteNumber) => callbacks.onNoteOff?.(noteNumber),
     onPitchBend: (value) => callbacks.onPitchBend?.(value),

@@ -1,0 +1,90 @@
+/**
+ * NEURONiK — LCD superior (fila bajo la nav-bar).
+ */
+
+.lcd-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  height: var(--abd-lcd-h, 54px);
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 6px 10px;
+  background: var(--color-bg-base);
+  border-radius: 6px;
+}
+
+.lcd-top .abd-lcd-panel__screen {
+  min-width: 0;
+  height: 42px;
+  box-sizing: border-box;
+  background: var(--color-lcd-bg);
+  border: 1px solid color-mix(in srgb, var(--color-text-main) 60%, transparent);
+  border-radius: 4px;
+  box-shadow: inset 0 0 14px color-mix(in srgb, var(--color-text-main) 85%, transparent);
+  font-family: var(--font-lcd, var(--font-mono, ui-monospace, monospace));
+  color: var(--color-lcd-text);
+  padding: 6px 12px;
+  overflow: hidden;
+  /* Retícula 16x2 (matriz de pixels del original, 20% negro). */
+  background-image:
+    repeating-linear-gradient(to right,
+      color-mix(in srgb, var(--color-text-main) 20%, transparent) 0 1px, transparent 1px calc(100% / 16)),
+    linear-gradient(to bottom,
+      transparent calc(50% - 1px), color-mix(in srgb, var(--color-text-main) 20%, transparent) calc(50% - 1px),
+      color-mix(in srgb, var(--color-text-main) 20%, transparent) calc(50% + 0px), transparent calc(50% + 1px));
+}
+
+.lcd-top .abd-lcd__line {
+  min-height: 1.3em;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  line-height: 1.3;
+  white-space: pre;
+}
+
+.lcd-top .abd-lcd-panel__pad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.lcd-top .abd-lcd-panel__btn {
+  appearance: none;
+  font: inherit;
+  font-size: var(--text-2xs, 7px);
+  letter-spacing: 0.06em;
+  color: var(--color-text-main);
+  background: color-mix(in srgb, var(--color-text-main) 5%, transparent);
+  border: 1px solid var(--color-panel-border-strong);
+  border-radius: 4px;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+
+.lcd-top .abd-lcd-panel__btn:hover {
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+}
+
+.lcd-top .abd-lcd-panel__btn:active {
+  background: color-mix(in srgb, var(--color-accent) 28%, transparent);
+}
+
+/* Con LCD: quinta fila (entre cabecera y bandas). */
+.panel--has-lcd {
+  grid-template-rows: auto auto auto auto auto;
+}
+
+.lcd-row {
+  min-height: 0;
+}
+
+.lcd-row .lcd-top {
+  width: 100%;
+}
+
+.lcd-row:empty {
+  display: none;
+}

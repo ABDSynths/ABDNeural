@@ -19,6 +19,7 @@ packages:
   - '../../ABDShared/Code/Scope/WebUI'
   - '../../ABDShared/Components/I18n'
   - '../../ABDShared/Contracts'
+  - '../../ABDBankManager/packages/*'
 # allowBuilds, Y POR QUE NO onlyBuiltDependencies. pnpm >= 11 dejo de leer
 # `onlyBuiltDependencies`, ni aqui ni en el campo `pnpm` de package.json. Con la
 # clave vieja el install termina el trabajo y sale con 1: ERR_PNPM_IGNORED_BUILDS,

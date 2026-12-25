@@ -1,0 +1,22 @@
+/**
+ * NEURONiK — pie de pagina (el host parsea este <code> como JSON).
+ */
+
+.panel-footer {
+  display: grid;
+  gap: 2px;
+  height: var(--abd-footer-h);
+  padding-top: 4px;
+  box-sizing: border-box;
+  border-top: 1px solid var(--color-panel-border-dim);
+  font-size: var(--text-2xs, 7px);
+  color: var(--color-text-dim);
+}
+
+.panel-footer code {
+  display: block;
+  max-height: 22px;
+  overflow: hidden;
+  font-size: var(--text-2xs, 7px);
+  word-break: break-all;
+}

@@ -14,12 +14,12 @@
     cualquier comprobacion de recuento. Por eso aqui cada motor se comprueba
     contra SU id y SU familia, uno a uno, y no la tabla entera contra si misma.
 
-    Y LA TERCERA COMPROBACION ES LA QUE DUDE: que las reservas esten declaradas
+    Y LA TERCERA COMPROBACION ES LA QUE DUDA: que las reservas esten declaradas
     como reservas. Una reserva es un id que este producto ocupa y el contrato
     compartido todavia no lista; si alguien la rellena con un efecto alineado sin
     tocar el contrato, la pagina empezaria a pintar un efecto con la familia de
     otro. Se comprueba que el numero de reservas y el de filas alineadas siguen
-    cuadrando con lo que el catalogo tiene, para que el numero no se isntale solo.
+    cuadrando con lo que el catalogo tiene, para que el numero no se instale solo.
 
     No enlaza JUCE: el modulo compartido es JUCE-free por contrato (ver
     `FxCatalogExport.h`), y este test es una de las razones por las que eso se
@@ -91,6 +91,10 @@ int main()
         { "bbd",         36, "chorus",     true  },
         { "shelf",       60, "filter",     true  },
         { "phaser",       9, "modulation", true  },
+        { "akaiDerivedReverb",   61, "reverb", true },
+        { "akaiDerivedChorus",   62, "chorus", true },
+        { "akaiDerivedDelay",    63, "delay",  true },
+        { "akaiS2000Delay",      64, "delay",  true },
     };
 
     const int count = fxNeuronikCatalogueSize();
@@ -98,8 +102,8 @@ int main()
     checkEquals (esperado, count, "el catalogo tiene las filas que el test espera");
 
     // Y el bucle se queda en lo que este test sabe mirar. Antes iba a `count` a
-    // pelo: al sixth motor --o al septimo, o al que sea-- se salia de la tabla
-    // `expected` y se caia accessing un `const char*` de la nada. Un test que
+    // pelo: al sexto motor --o al septimo, o al que sea-- se salia de la tabla
+    // `expected` y se caia leyendo un `const char*` de la nada. Un test que
     // se cae no dice nada, y ademas tapa el fallo de verdad, que es que
     // faltaba una fila. Asi que el desajuste se ve como un `[FAIL]` y el resto
     // del test sigue dando su resultado.
@@ -139,7 +143,7 @@ int main()
     // --- 3. Los ids son UNICOS y ninguno es el 0 ---------------------------
     // Un id repetido haria que dos motores pintaran el mismo numero, que es
     // justo el descuido que el contrato compartido ya documenta una vez (la
-    // lista de nombres de ABDEep). Con ocho filas se comprueba aqui y no se
+    // lista de nombres de ABDEep). Con doce filas se comprueba aqui y no se
     // deja a un test de la pagina.
     for (int i = 0; i < comprobables; ++i)
     {
@@ -167,10 +171,10 @@ int main()
     }
 
     // --- 4. El ancho de mandos lo pide el MOTOR ----------------------------
-    // El catalogo de este producto pide 4 (el BBD, la reverberacion de FreeVerb
-    // y el Schroeder). El `kFxMaxParams` del modulo compartido (12) es el
+    // El catalogo de este producto pide 7 (el mas ancho es el Akai S2000 Delay
+    // derivado). El `kFxMaxParams` del modulo compartido (12) es el
     // maximo que el motor ACEPTA, no el que este producto necesita, y un bus de
-    // 12 seria ocho parametros muertos por hueco en cada preset.
+    // 12 seria cinco parametros muertos por hueco en cada preset.
     int widest = 0;
 
     for (int i = 1; i <= count; ++i)
@@ -181,7 +185,7 @@ int main()
             widest = entry.effect->numParams;
     }
 
-    checkEquals (widest, 4, "el motor mas ancho pide 4 mandos");
+    checkEquals (widest, 7, "el motor mas ancho pide 7 mandos");
     check (widest <= abd::dsp::kFxMaxParams,
            "el ancho del catalogo cabe en el bus del motor");
 
@@ -209,7 +213,7 @@ int main()
     }
 
     // --- 6. Las reservas estan declaradas como reservas -------------------
-    // Hoy las ocho filas tienen su motor en el contrato compartido, asi que no
+    // Hoy las doce filas tienen su motor en el contrato compartido, asi que no
     // queda ninguna reserva: las que habia (el 1, el 50 y el 22) se rellenaron
     // al entrar el 57, el 58 y el 59, y despues el 60 y el 9. El numero sigue
     // aqui a proposito y sigue siendo cero a proposito: si aparece un motor
@@ -231,7 +235,7 @@ int main()
             ++reserved;
     }
 
-    checkEquals (aligned, 8, "los ocho motores alineados con el contrato compartido");
+    checkEquals (aligned, 12, "los doce motores alineados con el contrato compartido");
     checkEquals (reserved, 0, "ningun id reservado (sin fila todavia)");
 
     std::printf ("\n%d alineados, %d reservados, bus de %d mandos\n", aligned, reserved, widest);

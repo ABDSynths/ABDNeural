@@ -28,8 +28,53 @@ importers:
         specifier: ^1.6.0
         version: 1.6.1(jsdom@24.1.3(supports-color@7.2.0))(lightningcss@1.33.0)(supports-color@7.2.0)
 
+  ../../ABDBankManager/packages/adapters:
+    dependencies:
+      '@abdsynths/bank-manager-contracts':
+        specifier: workspace:*
+        version: link:../contracts
+
+  ../../ABDBankManager/packages/contracts:
+    devDependencies:
+      vitest:
+        specifier: ^4.1.11
+        version: 4.1.11(jsdom@24.1.3(supports-color@7.2.0))(vite@5.4.21(lightningcss@1.33.0))
+      zod:
+        specifier: ^3.22.0
+        version: 3.25.76
+
+  ../../ABDBankManager/packages/core:
+    devDependencies:
+      vitest:
+        specifier: ^4.1.11
+        version: 4.1.11(jsdom@24.1.3(supports-color@7.2.0))(vite@5.4.21(lightningcss@1.33.0))
+      zod:
+        specifier: ^3.22.0
+        version: 3.25.76
+
+  ../../ABDBankManager/packages/ui:
+    dependencies:
+      '@abdsynths/bank-manager-contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@abdsynths/bank-manager-core':
+        specifier: workspace:*
+        version: link:../core
+      '@abdsynths/shared':
+        specifier: workspace:*
+        version: link:../../../ABDShared
+
+  ../../ABDBankManager/packages/workspace:
+    devDependencies:
+      vitest:
+        specifier: ^4.1.11
+        version: 4.1.11(jsdom@24.1.3(supports-color@7.2.0))(vite@5.4.21(lightningcss@1.33.0))
+
   ../../ABDShared:
     dependencies:
+      '@abdsynths/bank-manager-workspace':
+        specifier: workspace:*
+        version: link:../ABDBankManager/packages/workspace
       '@abdsynths/contracts':
         specifier: workspace:*
         version: link:Contracts

@@ -63,8 +63,8 @@ public:
     void setLayerGain (int layer, float gain) noexcept
     {
         constexpr int kMax = NEURONiK::Common::SpectralModel::kMaxLayers;
-        layerGains[(size_t) juce::jlimit (0, kMax - 1, layer)] =
-            juce::jlimit (0.0f, 1.0f, gain);
+        layerGains[(size_t) std::clamp (layer, 0, kMax - 1)] =
+            std::clamp (gain, 0.0f, 1.0f);
     }
 
 
@@ -77,7 +77,7 @@ public:
     void setLayerMorphZ (int layer, float z) noexcept
     {
         constexpr int kMaxLayers = NEURONiK::Common::SpectralModel::kMaxLayers;
-        layerZ[(size_t) juce::jlimit (0, kMaxLayers - 1, layer)] = juce::jlimit (0.0f, 1.0f, z);
+        layerZ[(size_t) std::clamp (layer, 0, kMaxLayers - 1)] = std::clamp (z, 0.0f, 1.0f);
     }
 
     // --- Real-time safe processing ---

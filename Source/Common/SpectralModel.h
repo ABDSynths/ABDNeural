@@ -11,8 +11,15 @@
 
 #pragma once
 
+#include <algorithm>
 #include <array>
-#include <juce_core/juce_core.h>
+#include <string>
+
+namespace NEURONiK::Common {
+using ModelString = std::string;
+template <typename T>
+constexpr T jlimitVal(T minVal, T maxVal, T v) noexcept { return std::clamp(v, minVal, maxVal); }
+}
 
 namespace NEURONiK::Common {
 
@@ -143,213 +150,67 @@ struct SpectralModel
     } ();
 
     /** Nombre de capa que viaja en el fichero v2.1 (vacio en v2 puro). */
-    std::array<juce::String, kMaxLayers> layerNames {};
+    std::array<ModelString, kMaxLayers> layerNames {};
 
     int numFrames() const noexcept { return frameCount; }
 
     /** @brief Factor que escala UN offset del modo transpuesto cuando la
-        nota renderizada es `baseHz`: baseHz/rejilla. Sin el modo declarado,
-        o sin rejilla de referencia, devuelve 1.0 EXACTO (el legado: el
-        offset se suma tal cual).
-
-        La rejilla es `offsetRootHz` —la que TRANSPORTA el sampler al
-        snapshot, porque el snapshot no lleva frameSpanHz— y si no esta
-        rellena cae a `frameSpanHz`: sobre el modelo FUENTE (la GUI, un
-        test, el preview) el helper dice lo mismo que dira el motor. */
-    float offsetScaleAt (float baseHz) const noexcept
-    {
-        if (! offsetsTranspose) return 1.0f;
-
-        const float root = offsetRootHz > 0.0f ? offsetRootHz : frameSpanHz;
-        return root > 0.0f ? baseHz / root : 1.0f;
-    }
+        nota renderizada es `baseHz`: baseHz/rejilla. */
+    float offsetScaleAt (float baseHz) const noexcept;
 
     /** @brief Amplitud del parcial i en el frame k (0..frameCount-1), sin copia. */
-    float ampAt (int frame, int partial) const noexcept
-    {
-        return frame <= 0 ? amplitudes[(size_t) partial]
-                          : extraAmps[(size_t) frame - 1][(size_t) partial];
-    }
+    float ampAt (int frame, int partial) const noexcept;
 
     /** @brief Offset de frecuencia del parcial i en el frame k. */
-    float offsetAt (int frame, int partial) const noexcept
-    {
-        return frame <= 0 ? frequencyOffsets[(size_t) partial]
-                          : extraOffsets[(size_t) frame - 1][(size_t) partial];
-    }
+    float offsetAt (int frame, int partial) const noexcept;
 
-    float* ampsOf (int frame) noexcept
-    {
-        return frame <= 0 ? amplitudes.data() : extraAmps[(size_t) frame - 1].data();
-    }
-
-    float* offsetsOf (int frame) noexcept
-    {
-        return frame <= 0 ? frequencyOffsets.data() : extraOffsets[(size_t) frame - 1].data();
-    }
+    float* ampsOf (int frame) noexcept;
+    float* offsetsOf (int frame) noexcept;
 
     /** @brief Raiz (f0) del frame k en Hz. Frame 0 => frameSpanHz (canonico). */
-    float f0At (int frame) const noexcept
-    {
-        return frame <= 0 ? frameSpanHz : extraF0[(size_t) frame - 1];
-    }
+    float f0At (int frame) const noexcept;
 
     /** @brief Fija la raiz del frame k (solo frames >= 1: el canonico es frameSpanHz). */
-    void setF0At (int frame, float f0Hz) noexcept
-    {
-        if (frame >= 1 && frame < kMaxFrames)
-            extraF0[(size_t) frame - 1] = f0Hz;
-    }
+    void setF0At (int frame, float f0Hz) noexcept;
 
-    const float* ampsOf (int frame) const noexcept
-    {
-        return frame <= 0 ? amplitudes.data() : extraAmps[(size_t) frame - 1].data();
-    }
-
-    const float* offsetsOf (int frame) const noexcept
-    {
-        return frame <= 0 ? frequencyOffsets.data() : extraOffsets[(size_t) frame - 1].data();
-    }
+    const float* ampsOf (int frame) const noexcept;
+    const float* offsetsOf (int frame) const noexcept;
 
     // --- API de CAPAS (Fase 11.1) -------------------------------------------
-    // Un solo vocabulario para 1..kMaxLayers capas: la capa 0 se resuelve contra
-    // la raiz de arriba y las capas 1..2 contra extraLayers. El lector/escritor
-    // v2.1 (PresetManager / SpectralModelWriter.h) y el motor (Fase 11.3) hablan
-    // SOLO por aqui, asi que la asimetria del almacenaje (la capa 0 ES la raiz)
-    // no se filtra al llamante. El indice de capa va clampeado a
-    // [0, kMaxLayers-1] y el de frame a [0, kMaxFrames-1].
-
     bool isLayered() const noexcept { return layerCount > 1; }
-
-    void setLayerCount (int layers) noexcept
-    {
-        layerCount = juce::jlimit (1, kMaxLayers, layers);
-    }
+    void setLayerCount (int layers) noexcept;
 
     /** @brief Frames de la capa l (una capa no declarada tiene 1). */
-    int numFramesOf (int layer) const noexcept
-    {
-        if (layer <= 0) return frameCount;
-
-        return extraLayers[(size_t) (juce::jlimit (1, kMaxLayers - 1, layer) - 1)].frameCount;
-    }
-
-    void setNumFramesOf (int layer, int frames) noexcept
-    {
-        const int count = juce::jlimit (1, kMaxFrames, frames);
-
-        if (layer <= 0) { frameCount = count; return; }
-
-        extraLayers[(size_t) (juce::jlimit (1, kMaxLayers - 1, layer) - 1)].frameCount = count;
-    }
+    int numFramesOf (int layer) const noexcept;
+    void setNumFramesOf (int layer, int frames) noexcept;
 
     /** @brief Amplitud del parcial i en el frame f de la capa l. */
-    float ampAt (int layer, int frame, int partial) const noexcept
-    {
-        return ampsOf (layer, frame)[(size_t) partial];
-    }
+    float ampAt (int layer, int frame, int partial) const noexcept;
 
     /** @brief Offset de frecuencia del parcial i en el frame f de la capa l. */
-    float offsetAt (int layer, int frame, int partial) const noexcept
-    {
-        return offsetsOf (layer, frame)[(size_t) partial];
-    }
+    float offsetAt (int layer, int frame, int partial) const noexcept;
 
-    const float* ampsOf (int layer, int frame) const noexcept
-    {
-        const int l = juce::jlimit (0, kMaxLayers - 1, layer);
-        const int f = juce::jlimit (0, kMaxFrames - 1, frame);
+    const float* ampsOf (int layer, int frame) const noexcept;
+    float* ampsOf (int layer, int frame) noexcept;
+    const float* offsetsOf (int layer, int frame) const noexcept;
+    float* offsetsOf (int layer, int frame) noexcept;
 
-        return l == 0 ? ampsOf (f)
-                      : extraLayers[(size_t) (l - 1)].amplitudes[(size_t) f].data();
-    }
-
-    float* ampsOf (int layer, int frame) noexcept
-    {
-        const int l = juce::jlimit (0, kMaxLayers - 1, layer);
-        const int f = juce::jlimit (0, kMaxFrames - 1, frame);
-
-        return l == 0 ? ampsOf (f)
-                      : extraLayers[(size_t) (l - 1)].amplitudes[(size_t) f].data();
-    }
-
-    const float* offsetsOf (int layer, int frame) const noexcept
-    {
-        const int l = juce::jlimit (0, kMaxLayers - 1, layer);
-        const int f = juce::jlimit (0, kMaxFrames - 1, frame);
-
-        return l == 0 ? offsetsOf (f)
-                      : extraLayers[(size_t) (l - 1)].frequencyOffsets[(size_t) f].data();
-    }
-
-    float* offsetsOf (int layer, int frame) noexcept
-    {
-        const int l = juce::jlimit (0, kMaxLayers - 1, layer);
-        const int f = juce::jlimit (0, kMaxFrames - 1, frame);
-
-        return l == 0 ? offsetsOf (f)
-                      : extraLayers[(size_t) (l - 1)].frequencyOffsets[(size_t) f].data();
-    }
-
-    /** @brief Raiz (f0) del frame f de la capa l. La capa 0 hereda la raiz del
-        frame canonico (frameSpanHz) y los frames extra de arriba; las capas
-        1..2 llevan la suya (0 = no declarada: la rejilla comun del fichero). */
-    float f0At (int layer, int frame) const noexcept
-    {
-        const int l = juce::jlimit (0, kMaxLayers - 1, layer);
-        const int f = juce::jlimit (0, kMaxFrames - 1, frame);
-
-        return l == 0 ? f0At (f) : extraLayers[(size_t) (l - 1)].f0[(size_t) f];
-    }
-
-    void setF0At (int layer, int frame, float f0Hz) noexcept
-    {
-        const int l = juce::jlimit (0, kMaxLayers - 1, layer);
-        const int f = juce::jlimit (0, kMaxFrames - 1, frame);
-
-        if (l == 0) { setF0At (f, f0Hz); return; }   // capa 0: el canonico es frameSpanHz
-
-        extraLayers[(size_t) (l - 1)].f0[(size_t) f] = f0Hz;
-    }
+    /** @brief Raiz (f0) del frame f de la capa l. */
+    float f0At (int layer, int frame) const noexcept;
+    void setF0At (int layer, int frame, float f0Hz) noexcept;
 
     /** @brief Peso temporal del frame f de la capa l (1.0 = sin modulacion). */
-    float frameWeightAt (int layer, int frame) const noexcept
-    {
-        const int l = juce::jlimit (0, kMaxLayers - 1, layer);
-        const int f = juce::jlimit (0, kMaxFrames - 1, frame);
-
-        return layerFrameWeights[(size_t) l][(size_t) f];
-    }
-
-    void setFrameWeightAt (int layer, int frame, float weight) noexcept
-    {
-        const int l = juce::jlimit (0, kMaxLayers - 1, layer);
-        const int f = juce::jlimit (0, kMaxFrames - 1, frame);
-
-        layerFrameWeights[(size_t) l][(size_t) f] = juce::jlimit (0.0f, 1.0f, weight);
-    }
+    float frameWeightAt (int layer, int frame) const noexcept;
+    void setFrameWeightAt (int layer, int frame, float weight) noexcept;
 
     /** @brief Mezcla estatica de la capa l (0..1). La capa 0 es la raiz. */
-    float layerWeightAt (int layer) const noexcept
-    {
-        return layerWeights[(size_t) juce::jlimit (0, kMaxLayers - 1, layer)];
-    }
+    float layerWeightAt (int layer) const noexcept;
+    void setLayerWeightAt (int layer, float weight) noexcept;
 
-    void setLayerWeightAt (int layer, float weight) noexcept
-    {
-        layerWeights[(size_t) juce::jlimit (0, kMaxLayers - 1, layer)] =
-            juce::jlimit (0.0f, 1.0f, weight);
-    }
-
-    const juce::String& layerNameAt (int layer) const noexcept
-    {
-        return layerNames[(size_t) juce::jlimit (0, kMaxLayers - 1, layer)];
-    }
-
-    void setLayerNameAt (int layer, const juce::String& name)
-    {
-        layerNames[(size_t) juce::jlimit (0, kMaxLayers - 1, layer)] = name;
-    }
+    const ModelString& layerNameAt (int layer) const noexcept;
+    void setLayerNameAt (int layer, const ModelString& name);
 };
 
 } // namespace NEURONiK::Common
+
+#include "SpectralModelInlines.h"

@@ -1,0 +1,72 @@
+/**
+ * NEURONiK — celdas de control del lienzo.
+ */
+
+.cell {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 2px;
+  height: var(--abd-cell-h);
+  min-width: 0;
+}
+
+.cell__label {
+  font-size: var(--text-sm, 9px);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.cell__readout {
+  font-size: var(--text-sm, 9px);
+  color: var(--color-text-dim);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cell--divergent .cell__label::after,
+.cell--divergent .abd-knob__label::after,
+.cell--divergent .abd-select__label::after {
+  content: ' *';
+  color: var(--color-text-dim);
+}
+
+.cell--choice .abd-select__field {
+  width: 100%;
+  max-width: 92px;
+  height: 22px;
+  padding: 0 2px;
+}
+
+.cell--toggle .abd-toggle {
+  width: 100%;
+  max-width: 92px;
+  height: 34px;
+  padding: 0 4px;
+  font-size: var(--text-sm, 9px);
+}
+
+/* --- control base del host (masterLevel): range nativo --- */
+
+.cell--baseline {
+  grid-column: span 2;
+  justify-items: stretch;
+  align-content: center;
+  gap: 4px;
+}
+
+.cell--baseline input[type='range'] {
+  width: 100%;
+  accent-color: var(--color-accent);
+}
+
+.cell--baseline .cell__label,
+.cell--baseline .cell__readout {
+  text-align: left;
+}

@@ -1,0 +1,64 @@
+/**
+ * NEURONiK — cajón lateral (drawer-slot).
+ */
+
+.drawer-slot {
+  display: grid;
+  grid-template-columns: 5px 56px repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: color-mix(in srgb, var(--color-text-main) 3%, transparent);
+  border: 1px solid var(--color-panel-border);
+  border-radius: 6px;
+}
+
+.drawer-slot__env-level {
+  width: 5px;
+  height: 16px;
+  border-radius: 2px;
+  justify-self: start;
+  background:
+    linear-gradient(to top,
+      var(--color-accent) 0,
+      var(--color-accent) calc(var(--env-level, 0) * 100%),
+      transparent calc(var(--env-level, 0) * 100%))
+    color-mix(in srgb, var(--color-text-main) 6%, transparent);
+  transition: none;
+}
+
+.drawer-slot__env-level[data-live='false'] {
+  background: none;
+}
+
+.drawer-slot--column {
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 8px;
+  padding: 2px 0;
+}
+
+#drawer-globalFull .drawer__body {
+  align-content: stretch;
+}
+
+.drawer-slot__badge {
+  font-size: var(--text-2xs, 7px);
+  letter-spacing: 0.1em;
+  color: var(--color-text-dim);
+}
+
+.drawer-slot[data-slot-highlight='true'] {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 60%, transparent),
+    0 0 10px color-mix(in srgb, var(--color-accent) 25%, transparent);
+  animation: drawer-slot-flash 640ms ease-out 0.26s 1 both;
+}
+
+@keyframes drawer-slot-flash {
+  0% {
+    background: color-mix(in srgb, var(--color-accent) 28%, transparent);
+  }
+  100% {
+    background: color-mix(in srgb, var(--color-text-main) 3%, transparent);
+  }
+}

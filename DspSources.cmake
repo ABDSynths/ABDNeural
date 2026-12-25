@@ -17,12 +17,16 @@ set(NEURONIK_DSP_SOURCES
     Source/DSP/CoreModules/LFO.cpp
     Source/DSP/CoreModules/Oscillator.cpp
     Source/DSP/CoreModules/Resonator.cpp
+    Source/DSP/CoreModules/ResonatorMorph.cpp
     Source/DSP/CoreModules/Envelope.cpp
     Source/DSP/CoreModules/FilterBank.cpp
     Source/DSP/CoreModules/ResonatorBank.cpp
     Source/DSP/CoreModules/NeuronikEngine.cpp
+    Source/DSP/CoreModules/NeuronikEngineMod.cpp
     Source/DSP/CoreModules/NeurotikEngine.cpp
+    Source/DSP/CoreModules/NeurotikEngineVoiceMidi.cpp
     Source/DSP/BaseEngine.cpp
     Source/DSP/Synthesis/AdditiveVoice.cpp
+    Source/DSP/Synthesis/AdditiveVoiceRender.cpp
     Source/DSP/Synthesis/NeurotikVoice.cpp
 )

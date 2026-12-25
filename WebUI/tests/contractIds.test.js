@@ -41,7 +41,7 @@ import {
 } from '../src/contracts/screens.js';
 import { SECTION_PARAMETER_IDS } from '../src/contracts/sections.js';
 import { MATRIX_ROUTE_IDS } from '../src/ui/envelopeViews.js';
-import { buildMenuTree } from '../src/ui/lcdTop.js';
+import { buildMenuTree } from '../src/ui/lcdMenuTree.js';
 import { CONTRACT_TO_GP_FIELD } from '../src/wasm/audioParams.js';
 
 const aqui = dirname(fileURLToPath(import.meta.url));

@@ -1,0 +1,141 @@
+/**
+ * NEURONiK — ranuras de modelo (MODELOS A–D).
+ */
+
+.model-slots {
+  display: grid;
+  gap: 3px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+}
+
+.model-slots__row {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px;
+  font-size: var(--text-sm, 9px);
+  background: color-mix(in srgb, var(--color-text-main) 3%, transparent);
+  border-radius: 4px;
+}
+
+.model-slots__slot {
+  color: var(--color-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.model-slots__name {
+  color: var(--color-text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.model-slots__row[data-loaded='false'] .model-slots__name {
+  color: var(--color-text-dim);
+}
+
+.model-slots__row[data-divergent='true'] .model-slots__name {
+  color: var(--color-warning);
+}
+
+.model-slots__load {
+  padding: 1px 6px;
+  font-family: inherit;
+  font-size: var(--text-2xs, 7px);
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  background: var(--color-panel-surface);
+  border: 1px solid var(--color-accent);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.model-slots__load:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
+
+.model-slots__forget {
+  padding: 1px 6px;
+  font-family: inherit;
+  font-size: var(--text-2xs, 7px);
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-warning);
+  background: var(--color-panel-surface);
+  border: 1px solid color-mix(in srgb, var(--color-warning) 70%, transparent);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.model-slots__forget:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-warning) 22%, transparent);
+}
+
+.model-slots__forget:disabled {
+  color: var(--color-text-dim);
+  border-color: var(--color-text-dim);
+  cursor: default;
+}
+
+.model-slots__load:disabled {
+  color: var(--color-text-dim);
+  border-color: var(--color-text-dim);
+  cursor: default;
+}
+
+.model-slots__status {
+  margin: 0;
+  font-size: var(--text-2xs, 7px);
+  color: var(--color-text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.model-slots__status[data-state='error'] {
+  color: var(--color-danger);
+}
+
+.model-slots__status[data-state='warn'] {
+  color: var(--color-warning);
+}
+
+.model-block {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.model-block--drawer {
+  gap: 10px;
+}
+
+/* Ayuda contextual de los gestos del pad (ficha MODELOS). */
+.model-help {
+  font-size: var(--text-2xs, 8px);
+  color: var(--color-text-dim);
+  letter-spacing: 0.02em;
+}
+
+.model-help summary {
+  cursor: pointer;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.model-help ul {
+  margin: 6px 0 0;
+  padding-left: 14px;
+  display: grid;
+  gap: 4px;
+}
+
+.model-help strong {
+  color: var(--color-text-main);
+  font-weight: 600;
+}
