@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(NEURONiK VERSION 1.0.0 LANGUAGES C CXX)
+project(NEURONiK VERSION 0.1.0 LANGUAGES C CXX)
 
 if(MSVC)
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
@@ -62,7 +62,7 @@ abd_declare_synth_plugin_from_manifest(
     ROOT_DIR "${NEURONIK_ROOT}"
     ENGINE_LIB abdneural_engine
     OUTPUT_NAME "NEURONiK"
-    VERSION "1.0.0"
+    VERSION "0.1.0"
 )
 
 # 4. El selftest del motor en seco: sin JUCE, sin pagina y sin WebView2.
