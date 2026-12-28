@@ -3,6 +3,6 @@
   "productId": "abdneural",
   "wasmFile": "WebUI/public/worklet/neuronik_dsp.wasm",
   "wasmSha256": "1d378a2bd430024cc81bab71ca2284013646dda99a244b6d22e3276e20cf0f92",
-  "dspSourcesSha256": "44b493596ee86dc03132c17fe494172dc4dcf604be2d8cdc860420d31b0dc343",
-  "sharedCommit": "9b622e11"
+  "dspSourcesSha256": "5393c4949ea475aea4bffbcf3db3689b893d63003dae09ad3701904b145af70b",
+  "sharedCommit": "0a059c13"
 }
