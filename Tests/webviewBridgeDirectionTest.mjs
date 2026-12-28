@@ -10,12 +10,18 @@
  * Salida: exit code 0 si el canal está bien, 1 si hay algún problema (con el detalle).
  */
 
+import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-import { checkBridgeDirection, formatFindings } from '../../ABDSharedCode/WebView2Bridge/testing/webviewBridgeDirection.js';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const testsDirectory = path.dirname(fileURLToPath(import.meta.url));
+const guardCandidates = [
+  path.resolve(testsDirectory, '../../ABDShared/Packages/WebView2Bridge/testing/webviewBridgeDirection.js'),
+  path.resolve(testsDirectory, '../../ABDSharedCode/WebView2Bridge/testing/webviewBridgeDirection.js'),
+];
+const { checkBridgeDirection, formatFindings } = await import(
+  pathToFileURL(guardCandidates.find((p) => fs.existsSync(p)) ?? guardCandidates[0]).href
+);
 const repositoryRoot = path.dirname(testsDirectory);
 
 // La superficie que emite hacia el WebUI, en ruta RELATIVA a `Source/`: la vista
