@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   pluginval:
-    uses: ajabadia/ABDShared/.github/workflows/reusable-pluginval.yml@main
+    uses: ajabadia/ABDShared/.github/workflows/reusable-pluginval.yml@v1.1.0
     with:
       vst3-target: NEURONiK_VST3
       vst3-name: NEURONiK.vst3
