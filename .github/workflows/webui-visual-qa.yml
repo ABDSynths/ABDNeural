@@ -330,13 +330,13 @@ jobs:
       - name: Checkout ABDEep (generador de presets y registro)
         uses: actions/checkout@v7
         with:
-          repository: ajabadia/ABDEep
+          repository: ABDSynths/ABDEep
           path: ABDEep
 
       - name: Checkout ABDMS2000 (generador de registro y contratos)
         uses: actions/checkout@v7
         with:
-          repository: ajabadia/ABDMS2000
+          repository: ABDSynths/ABDMS2000
           path: ABDMS2000
 
       # CUARTO HERMANO, Y NO ES OPCIONAL. MEDIDO: sin este checkout el job sale
@@ -358,7 +358,7 @@ jobs:
       - name: Checkout ABDAudioLab (el laboratorio que leen esos tests)
         uses: actions/checkout@v7
         with:
-          repository: ajabadia/ABDAudioLab
+          repository: ABDSynths/ABDAudioLab
           path: ABDAudioLab
 
       - name: Setup pnpm
